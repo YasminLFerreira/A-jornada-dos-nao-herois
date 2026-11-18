@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KAOS: A Jornada dos Não Heróis — Protótipo Inicial (Processo)</title>
+<style>
+:root {
+  --bg: #111317;
+  --fg: #e6e1d6;
+  --card: #191c22;
+  --mut: #8e887c;
+  --ln: #323640;
+  --ac: #c0583e;
+  box-sizing: border-box;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 17px/1.65 "Georgia", "Times New Roman", serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Chuva simples de fundo */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.08;
+  background: repeating-linear-gradient(106deg, transparent 0 12px, var(--fg) 12px 13px, transparent 13px 36px);
+  background-size: 110px 110px;
+  animation: rain 0.7s linear infinite;
+  transition: opacity 1.2s ease;
+}
+body[data-state="silence"]::before {
+  opacity: 0.015;
+  animation-play-state: paused;
+}
+@keyframes rain {
+  to { transform: translate(-20px, 75px); }
+}
+
+main {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(28px + env(safe-area-inset-top, 0px)) 20px calc(52px + env(safe-area-inset-bottom, 0px));
+}
+
+.screen {
+  animation: rise 0.4s ease forwards;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  min-height: 28px;
+}
+.abort {
+  width: auto;
+  margin: 0;
+  padding: 5px 11px;
+  font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mut);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+}
+.abort:hover {
+  color: var(--fg);
+  border-color: var(--ac);
+}
+.badge {
+  font: 10.5px ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mut);
+  border: 1px solid var(--ln);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+h1 {
+  font-size: 27px;
+  font-weight: normal;
+  letter-spacing: 0.02em;
+  line-height: 1.22;
+  margin: 4px 0 10px;
+  color: #f3eee4;
+}
+.chapter {
+  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--ac);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chapter::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--ac), transparent);
+  opacity: 0.35;
+}
+.sub {
+  color: var(--mut);
+  font-style: italic;
+  margin: 4px 0 18px;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+.dots i {
+  height: 2px;
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+}
+.dots i.on {
+  background: var(--ac);
+}
+
+.box {
+  background: var(--card);
+  border: 1px solid var(--ln);
+  border-left: 3px solid var(--ac);
+  border-radius: 8px;
+  padding: 20px 22px;
+  margin: 16px 0 22px;
+}
+.box p { margin: 0 0 14px; }
+.box p:last-child { margin-bottom: 0; }
+
+button {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: 16px/1.55 "Georgia", serif;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  padding: 15px 18px;
+  margin: 11px 0;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+button:hover:not(:disabled), button:focus-visible:not(:disabled) {
+  border-color: var(--ac);
+  background: #21252d;
+  outline: none;
+}
+.go {
+  text-align: center;
+  font-style: italic;
+  letter-spacing: 0.03em;
+}
+
+/* =====================================================
+   GRADE DE SELEÇÃO INICIAL (3 ESCOLHÍVEIS + 3 BLOQUEADAS)
+   ===================================================== */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+@media (max-width: 480px) {
+  .grid { grid-template-columns: 1fr; }
+}
+.race-btn {
+  margin: 0;
+  padding: 18px 16px;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+}
+.race-btn .r-name {
+  font-size: 18px;
+  color: #f3eee4;
+}
+.race-btn .r-role {
+  font: 11px ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ac);
+}
+.race-btn.lived {
+  border-color: rgba(255,255,255,0.14);
+}
+.race-btn.lived .r-name::after {
+  content: " · lida";
+  font: 11px ui-monospace, monospace;
+  color: var(--mut);
+}
+
+/* Estado Não Escolhível: mais escuro, desaturado e com X na frente */
+.race-btn.locked {
+  background: #101215;
+  border-color: #20232a;
+  filter: grayscale(1) brightness(0.55);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.race-btn.locked .r-name,
+.race-btn.locked .r-role {
+  opacity: 0.55;
+}
+.lock-x {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.lock-x svg {
+  width: 64px;
+  height: 64px;
+  stroke: rgba(220, 215, 205, 0.32);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* =====================================================
+   CLARÃO DO GOLPE (PRELÚDIO DO CÉU ACENDENDO)
+   ===================================================== */
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: radial-gradient(circle, #fffdf4 18%, rgba(235, 195, 85, 0.72) 65%, rgba(255, 250, 230, 0.35) 100%);
+  opacity: 0;
+  animation: divineFlash 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes divineFlash {
+  0% { opacity: 1; }
+  30% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+.sky-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 22%, rgba(235, 195, 85, 0.16), transparent 65%);
+  animation: glowIn 2s ease forwards;
+}
+@keyframes glowIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.whisper {
+  text-align: center;
+  color: var(--mut);
+  font-style: italic;
+  font-size: 15px;
+  margin: 20px 0 12px;
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+/* 6 POVOS: 3 ESCOLHÍVEIS (HUM, ANA, ORC) E 3 BLOQUEADOS (SOL, LUA, TEN) */
+var R = [
+  {
+    k: "HUM", n: "Humano", role: "Recruta de Infantaria", c: "#c0583e", locked: false,
+    a: [
+      "Na igreja da minha aldeia, o padre dizia que o ferro abençoado não falha na mão de quem reza. Ele nunca veio até as planícies livres. Aqui o aço orc corta do mesmo jeito quem sabe as orações e quem não sabe.",
+      "O anão puxa a linha na pele aberta do meu ombro sem dizer uma palavra. Cheira a folha-de-cinza esmagada e barro molhado. Lá fora, os clarins estão chamando de novo."
+    ],
+    o: [
+      [
+        "Morder o amuleto de barro. “Amarra logo isso. Ainda dá tempo de voltar.”",
+        "O anão dá o nó seco e corta o fio com os dentes. A dor arde no ombro, mas eu já estava com a mão no cabo da espada antes mesmo de levantar."
+      ],
+      [
+        "Olhar o sangue nas mãos do anão. “Se ela está mesmo nesse campo... por que deixa tanta gente sangrar assim?”",
+        "O anão não levanta os olhos. Apenas limpa a agulha no avental e aponta a abertura da tenda com o queixo."
+      ]
+    ],
+    flashText: "Lá fora na chuva, antes mesmo de alcançar a linha de frente, o barulho do ferro para no meio do ar. No centro da planície, um clarão branco racha o céu cinzento como louça quebrando — e uma luz intensa toma o horizonte inteiro."
+  },
+  {
+    k: "ANA", n: "Anão", role: "Curandeiro de Retaguarda", c: "#b8893a", locked: false,
+    a: [
+      "Na montanha, a gente aprende que o ferro serve para abrir e a raiz serve para fechar, cada coisa na sua hora. Aqui embaixo, neste barro sem fim, só me trazem carne aberta para eu remendar rápido o bastante para voltar à lâmina.",
+      "Este recruta humano mal tem barba no rosto e já está com o ombro rasgado até o osso. O pote de folha-de-cinza está quase no fundo, e tem gente gemendo na chuva esperando a vez."
+    ],
+    o: [
+      [
+        "Usar metade da erva anestésica. “Segura o grito, garoto. Você ainda precisa levantar um escudo hoje.”",
+        "Meus dedos não tremeram no ponto. Ele saiu andando firme para a chuva, e ainda sobrou folha no fundo do pote para o próximo."
+      ],
+      [
+        "Gastar o resto da erva para tirar a dor dele. “Respira devagar. Ninguém precisa sentir isso tudo de uma vez.”",
+        "O garoto soltou o ar e fechou os olhos por um segundo antes de sair. Olhei para o fundo seco do pote e limpei a mesa para o próximo ferido."
+      ]
+    ],
+    flashText: "Antes que o próximo ferido entre pela lona rasgada, o chão sob minhas botas dá um solavanco surdo. Pelas frestas da tenda, uma claridade branca e dourada invade o escuro de repente, engolindo a chuva lá fora."
+  },
+  {
+    k: "ORC", n: "Orc", role: "Contador de Histórias", c: "#5f8f4e", locked: false,
+    a: [
+      "Em nossas muralhas ninguém risca pedra nem guarda pergaminho. Quando um guerreiro cai, o nome dele só continua existindo se alguém lembrar de dizer em voz alta junto ao fogo.",
+      "Lá embaixo, meu irmão mais novo ajusta o machado antes de descer o barranco para a água turva. Ele olha para trás uma última vez, esperando que eu diga alguma coisa antes da correnteza."
+    ],
+    o: [
+      [
+        "Bater no peito dele com o punho fechado. “Derruba eles. Hoje à noite eu canto o teu nome junto ao fogo.”",
+        "Ele bateu o machado no escudo, riu curto e desceu o barranco correndo para dentro da água. Segurei a uruk-tala e fui pela margem."
+      ],
+      [
+        "Tocar a testa dele com a palma aberta. “Não procura glória nesse rio. Só volta inteiro para o acampamento.”",
+        "Ele assentiu uma vez, sem falar nada, e desceu para a água barrenta. Apertei o nó com o nome dele entre os dedos e acompanhei pela margem."
+      ]
+    ],
+    flashText: "A neblina do rio se abre num rasgo súbito de luz: longe na planície, o choque final entre os dois criadores acende o céu inteiro num clarão ofuscante, calando os gritos da margem de uma vez só."
+  },
+  {
+    k: "SOL", n: "Elfo do Sol", role: "Porta-Estandarte", c: "#d4a72c", locked: true
+  },
+  {
+    k: "LUA", n: "Elfo da Lua", role: "Lanceiro de Linha", c: "#7b8fc7", locked: true
+  },
+  {
+    k: "TEN", n: "Tenebriano", role: "Druida Eremita", c: "#8a5fb0", locked: true
+  }
+];
+
+var app = document.getElementById("app"), S = {}, Done = {};
+
+function go(r, st, p) {
+  S = { r: r, st: st, p: p };
+  draw();
+  window.scrollTo(0, 0);
+}
+
+function draw() {
+  var h = "";
+  document.body.setAttribute("data-state", S.st === 4 ? "silence" : "rain");
+
+  if (S.r == null) {
+    h += '<div class="screen">';
+    h += '<div class="topbar"><span class="badge">Protótipo · Processo (Ato I)</span>';
+    if (Object.keys(Done).length > 0) {
+      h += '<button class="abort" data-reset="1">Reiniciar ↺</button>';
+    }
+    h += '</div>';
+    h += '<div class="chapter" style="--ac:#9a958a">KAOS</div>';
+    h += '<h1>A Jornada dos Não Heróis</h1>';
+    h += '<p class="sub">Kairus e Dnirwa marcharam com seus exércitos para as planícies livres sob uma chuva implacável.</p>';
+    h += '<p><b>Quem você é sob a tempestade?</b></p>';
+    h += '<div class="grid">';
+
+    R.forEach(function(x, i) {
+      if (x.locked) {
+        h += '<button class="race-btn locked" disabled aria-disabled="true" style="--ac:' + x.c + '">'
+          + '<span class="r-name">' + x.n + '</span>'
+          + '<span class="r-role">' + x.role + '</span>'
+          + '<span class="lock-x" aria-hidden="true"><svg viewBox="0 0 60 60"><line x1="14" y1="14" x2="46" y2="46"/><line x1="46" y1="14" x2="14" y2="46"/></svg></span>'
+          + '</button>';
+      } else {
+        var lived = Done[i] ? " lived" : "";
+        h += '<button class="race-btn' + lived + '" data-r="' + i + '" style="--ac:' + x.c + '">'
+          + '<span class="r-name">' + x.n + '</span>'
+          + '<span class="r-role">' + x.role + '</span>'
+          + '</button>';
+      }
+    });
+
+    h += '</div></div>';
+  } else {
+    var x = R[S.r], st = S.st;
+    h += '<div class="screen" style="--ac:' + x.c + '">';
+    h += '<div class="topbar"><button class="abort" data-home="1">◂ Voltar ao início</button><span class="badge">Ato I</span></div>';
+    h += '<div class="chapter">' + x.n + ' · I · O Peso Antes do Impacto</div>';
+    h += '<div class="dots">';
+    for (var i = 1; i <= 4; i++) {
+      h += '<i class="' + (i <= st ? "on" : "") + '"></i>';
+    }
+    h += '</div>';
+
+    /* Tela 1: Introdução do Ato I */
+    if (st === 1) {
+      h += '<div class="box"><p>' + x.a[0] + '</p></div>';
+      h += '<button class="go" data-n="2">Continuar ▸</button>';
+    }
+
+    /* Tela 2: Gatilho e Escolha do Ato I */
+    if (st === 2) {
+      h += '<div class="box"><p>' + x.a[1] + '</p></div>';
+      x.o.forEach(function(o, j) {
+        h += '<button data-c="' + j + '">' + o[0] + '</button>';
+      });
+    }
+
+    /* Tela 3: Eco imediato da Escolha */
+    if (st === 3) {
+      h += '<div class="box"><p>' + x.o[S.p][1] + '</p></div>';
+      h += '<button class="go" data-n="4">Continuar ▸</button>';
+    }
+
+    /* Tela 4: O Clarão (Mecânica da tela acendendo) */
+    if (st === 4) {
+      Done[S.r] = 1;
+      h += '<div class="flash"></div><div class="sky-glow"></div>';
+      h += '<div class="box"><p>' + x.flashText + '</p></div>';
+      h += '<p class="whisper">Fim desta prévia do Ato I.</p>';
+      h += '<button class="go" data-home="1">Voltar à seleção ▸</button>';
+    }
+
+    h += '</div>';
+  }
+
+  app.innerHTML = h;
+}
+
+app.onclick = function(e) {
+  var b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  var d = b.dataset;
+  if (d.r != null) go(+d.r, 1);
+  else if (d.home) go(null);
+  else if (d.reset) { Done = {}; go(null); }
+  else if (d.n) go(S.r, +d.n, S.p);
+  else if (d.c != null) go(S.r, 3, +d.c);
+};
+
+draw();
+</script>
+</body>
+</html>
