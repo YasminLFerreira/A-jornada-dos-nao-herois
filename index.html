@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KAOS: A Jornada dos Não Heróis</title>
-<meta name="version" content="v1.0 · 02/12/2026">
+<meta name="version" content="v1.4 · 02/12/2026">
 <style>
 :root {
   --bg: #08090c;
@@ -438,7 +438,7 @@ main {
    ===================================================== */
 .fan-stage {
   position: relative;
-  height: 330px;
+  height: 508px;
   margin: 6px auto 4px;
   display: flex;
   align-items: center;
@@ -447,8 +447,8 @@ main {
 }
 .t-card {
   position: absolute;
-  width: 186px;
-  height: 290px;
+  width: 280px;
+  height: 437px;
   border-radius: 6px;
   background: linear-gradient(165deg, #23211d 0%, #141417 55%, #0e0f12 100%);
   border: 1px solid rgba(212, 167, 44, 0.25);
@@ -489,23 +489,23 @@ main {
 }
 .t-card[data-pos="-1"] {
   z-index: 7;
-  transform: translateX(-148px) translateY(14px) rotate(-9deg) scale(0.92);
-  filter: brightness(0.55) saturate(0.7);
+  transform: translateX(-222px) translateY(18px) rotate(-8deg) scale(0.9);
+  filter: brightness(0.74) saturate(0.85);
 }
 .t-card[data-pos="1"] {
   z-index: 7;
-  transform: translateX(148px) translateY(14px) rotate(9deg) scale(0.92);
-  filter: brightness(0.55) saturate(0.7);
+  transform: translateX(222px) translateY(18px) rotate(8deg) scale(0.9);
+  filter: brightness(0.74) saturate(0.85);
 }
 .t-card[data-pos="-2"] {
   z-index: 4;
-  transform: translateX(-262px) translateY(42px) rotate(-18deg) scale(0.82);
-  filter: brightness(0.32) saturate(0.5);
+  transform: translateX(-392px) translateY(50px) rotate(-16deg) scale(0.8);
+  filter: brightness(0.5) saturate(0.7);
 }
 .t-card[data-pos="2"] {
   z-index: 4;
-  transform: translateX(262px) translateY(42px) rotate(18deg) scale(0.82);
-  filter: brightness(0.32) saturate(0.5);
+  transform: translateX(392px) translateY(50px) rotate(16deg) scale(0.8);
+  filter: brightness(0.5) saturate(0.7);
 }
 .t-card[data-pos="3"] {
   z-index: 1;
@@ -582,17 +582,17 @@ main {
   border-color: #f5df9e;
   transform: translateY(-50%) scale(1.08);
 }
-.fan-arrow.prev { left: calc(50% - 124px); }
-.fan-arrow.next { right: calc(50% - 124px); }
+.fan-arrow.prev { left: calc(50% - 178px); }
+.fan-arrow.next { right: calc(50% - 178px); }
 
 @media (max-width: 560px) {
-  .fan-stage { height: 295px; }
-  .t-card { width: 158px; height: 248px; padding: 14px 10px; }
-  .t-card[data-pos="-1"] { transform: translateX(-105px) translateY(14px) rotate(-9deg) scale(0.88); }
-  .t-card[data-pos="1"] { transform: translateX(105px) translateY(14px) rotate(9deg) scale(0.88); }
+  .fan-stage { height: 428px; }
+  .t-card { width: 236px; height: 368px; padding: 14px 10px; }
+  .t-card[data-pos="-1"] { transform: translateX(-146px) translateY(18px) rotate(-8deg) scale(0.86); }
+  .t-card[data-pos="1"] { transform: translateX(146px) translateY(18px) rotate(8deg) scale(0.86); }
   .t-card[data-pos="-2"], .t-card[data-pos="2"] { opacity: 0; pointer-events: none; }
-  .fan-arrow.prev { left: calc(50% - 106px); }
-  .fan-arrow.next { right: calc(50% - 106px); }
+  .fan-arrow.prev { left: calc(50% - 140px); }
+  .fan-arrow.next { right: calc(50% - 140px); }
 }
 
 /* Bloco Centralizado Inferior + Ficha de Interpretação RPG */
@@ -1141,6 +1141,12 @@ html{overflow-x:hidden}
 body{position:relative}
 @media (max-width:560px){.fan-stage{overflow-x:clip}}
 .ver{position:absolute;left:calc(12px + env(safe-area-inset-left, 0px));bottom:calc(8px + env(safe-area-inset-bottom, 0px));font:10px ui-monospace, SFMono-Regular, Menlo, monospace;letter-spacing:.12em;color:var(--mut);opacity:.4;z-index:4;pointer-events:none}
+.t-card.has-img{background:none;border:none;padding:0;border-radius:20px;overflow:visible}
+.t-card.has-img::before,.t-card.has-img::after{display:none}
+.t-card .t-img{width:100%;height:100%;display:block;border-radius:20px;pointer-events:none;box-shadow:0 18px 42px rgba(0,0,0,.75)}
+.t-card.has-img[data-pos="0"] .t-img{box-shadow:0 24px 55px rgba(0,0,0,.88),0 0 34px var(--ac)}
+.t-card.has-img .t-lived{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);margin:0;padding:2px 9px;font-size:10px;background:rgba(0,0,0,.88);z-index:2}
+@media (max-width:560px){.topbar{flex-wrap:wrap;gap:8px}.top-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.topbar .abort,.topbar .audio-btn{white-space:nowrap;padding:5px 9px;font-size:10px;width:auto}}
 </style>
 </head>
 <body>
@@ -1159,7 +1165,7 @@ body{position:relative}
 <div class="route-watermark" id="wm" aria-hidden="true"></div>
 <div id="fx-layer" aria-hidden="true"></div>
 <main id="app"></main>
-<div class="ver" aria-hidden="true">v1.0 · 02/12/2026</div>
+<div class="ver" aria-hidden="true">v1.4 · 02/12/2026</div>
 
 <script>
 /* =====================================================
@@ -1900,7 +1906,7 @@ function downloadCharacterCardImage(){
   var hookLines = wrapWith(sc, hook, W - PAD * 2 - 30).slice(0, 5);
 
   sc.font = "italic 17px " + SERIF;
-  var ruleLines = wrapWith(sc, "Bônus de etiqueta: some o bônus a qualquer rolagem em que o item ou a etiqueta entre em cena. O mestre decide quando.", W - PAD * 2);
+  var ruleLines = wrapWith(sc, "Bônus de etiqueta: some o bônus a qualquer rolagem em que o item ou a etiqueta entre em cena.", W - PAD * 2);
   var y0 = 310;                         /* início dos atributos */
   var yAttrEnd = y0 + boxH;
   var yRule = yAttrEnd + 34;
@@ -2073,6 +2079,478 @@ function downloadCharacterCardImage(){
   img.src = url;
 }
 
+function relicCode(seed){
+  var h = 2166136261, s = String(seed);
+  for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return "AURORA-" + h.toString(36).toUpperCase().padStart(7, "0").slice(0, 7);
+}
+
+function downloadRelicCard(){
+  var W = 900, H = 1300, DPR = 1.5;
+  var GOLD = "#d4a72c", SERIF = "Georgia, serif", MONO = "monospace";
+
+  /* "comprovante": data e código gravados na primeira vez, para a carta sair sempre igual */
+  var rel = null;
+  try { rel = JSON.parse(localStorage.getItem("kaos_relic") || "null"); } catch(e){}
+  if(!rel || !rel.t){
+    var now = Date.now();
+    rel = { t: now, code: relicCode(now + "|" + Object.keys(Done).join("")) };
+    try { localStorage.setItem("kaos_relic", JSON.stringify(rel)); } catch(e){}
+  }
+  var dateStr = new Date(rel.t).toLocaleDateString("pt-BR");
+
+  /* gerador pseudoaleatório fixo (a arte não muda entre downloads) */
+  var seed = rel.t % 2147483647;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+  function loadSvg(markup){
+    return new Promise(function(res){
+      var im = new Image();
+      var u = URL.createObjectURL(new Blob([markup], {type: "image/svg+xml;charset=utf-8"}));
+      im.onload = function(){ URL.revokeObjectURL(u); res(im); };
+      im.onerror = function(){ URL.revokeObjectURL(u); res(null); };
+      im.src = u;
+    });
+  }
+  var sigilJobs = R.map(function(x, i){
+    return loadSvg(SIGILS[i].replace("<svg ",
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="none" stroke="' + x.c + '" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" '));
+  });
+
+  Promise.all(sigilJobs).then(function(sig){
+    var c = document.createElement("canvas");
+    c.width = W * DPR; c.height = H * DPR;
+    var ctx = c.getContext("2d");
+    ctx.scale(DPR, DPR);
+    function spaced(px){ try{ ctx.letterSpacing = px + "px"; }catch(e){} }
+    function rr(x, y, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    function wrap(text, maxW){
+      var words = String(text).split(" "), out = [], cur = "";
+      words.forEach(function(w){
+        var t = cur ? cur + " " + w : w;
+        if(ctx.measureText(t).width > maxW && cur){ out.push(cur); cur = w; } else cur = t;
+      });
+      if(cur) out.push(cur);
+      return out;
+    }
+    function poly(pts, ox, oy){
+      ctx.beginPath();
+      pts.forEach(function(p, i){ if(i) ctx.lineTo(ox + p[0], oy + p[1]); else ctx.moveTo(ox + p[0], oy + p[1]); });
+      ctx.closePath();
+    }
+
+    /* cantos arredondados de carta */
+    rr(0, 0, W, H, 44); ctx.clip();
+
+    /* corpo escuro e moldura dourada */
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#12141c"); bg.addColorStop(1, "#07080c");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var fg = ctx.createLinearGradient(0, 0, W, H);
+    fg.addColorStop(0, "#f7e2a0"); fg.addColorStop(0.5, "#b98a1e"); fg.addColorStop(1, "#f1d27a");
+    ctx.strokeStyle = fg; ctx.lineWidth = 16; rr(8, 8, W - 16, H - 16, 38); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 2; rr(30, 30, W - 60, H - 60, 24); ctx.stroke();
+
+    /* cabeçalho: tipo, nome e bônus */
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; rr(60, 54, 124, 30, 15); ctx.stroke();
+    ctx.fillStyle = GOLD; ctx.font = "14px " + MONO; spaced(3);
+    ctx.fillText("RELÍQUIA", 78, 74); spaced(0);
+    var name = "Fragmento da Aurora Partida", fs = 46;
+    for(; fs > 28; fs--){ ctx.font = "bold " + fs + "px " + SERIF; if(ctx.measureText(name).width <= 610) break; }
+    ctx.fillStyle = "#f7f1e3"; ctx.font = "bold " + fs + "px " + SERIF;
+    ctx.fillText(name, 60, 134);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#b0a999"; ctx.font = "13px " + MONO; spaced(2);
+    ctx.fillText("BÔNUS", W - 60, 74); spaced(0);
+    ctx.fillStyle = GOLD; ctx.font = "bold 64px " + SERIF;
+    ctx.fillText("+2", W - 60, 134);
+    ctx.textAlign = "left";
+
+    /* janela da arte */
+    var ax = 60, ay = 162, aw = 780, ah = 540, cx = W / 2, cy = ay + ah / 2 + 4;
+    ctx.save();
+    rr(ax, ay, aw, ah, 14); ctx.clip();
+    var sky = ctx.createLinearGradient(ax, 0, ax + aw, 0);
+    sky.addColorStop(0, "#2b1d0c"); sky.addColorStop(0.5, "#0b0c11"); sky.addColorStop(1, "#16203a");
+    ctx.fillStyle = sky; ctx.fillRect(ax, ay, aw, ah);
+    var gl = ctx.createRadialGradient(cx - 120, cy, 10, cx - 120, cy, 340);
+    gl.addColorStop(0, "rgba(212,167,44,0.42)"); gl.addColorStop(1, "rgba(212,167,44,0)");
+    ctx.fillStyle = gl; ctx.fillRect(ax, ay, aw, ah);
+    var gb = ctx.createRadialGradient(cx + 120, cy, 10, cx + 120, cy, 340);
+    gb.addColorStop(0, "rgba(123,143,199,0.42)"); gb.addColorStop(1, "rgba(123,143,199,0)");
+    ctx.fillStyle = gb; ctx.fillRect(ax, ay, aw, ah);
+    if(GODS_IMG.complete && GODS_IMG.naturalWidth){
+      ctx.globalAlpha = 0.17; ctx.drawImage(GODS_IMG, cx - 270, cy - 270, 540, 540); ctx.globalAlpha = 1;
+    }
+    /* chuva fraca e estrelas */
+    for(var i = 0; i < 90; i++){
+      var dx = ax + rnd() * aw, dy = ay + rnd() * ah, dp = rnd();
+      ctx.beginPath(); ctx.strokeStyle = "rgba(225,220,208," + (0.03 + dp * 0.06).toFixed(3) + ")";
+      ctx.lineWidth = 0.6 + dp * 0.7; ctx.moveTo(dx, dy); ctx.lineTo(dx - 3, dy + 12 + dp * 22); ctx.stroke();
+    }
+    for(var s = 0; s < 70; s++){
+      var sx = ax + rnd() * aw, sy = ay + rnd() * ah, sr = 0.7 + rnd() * 1.6;
+      ctx.fillStyle = "rgba(255,246,214," + (0.25 + rnd() * 0.6).toFixed(2) + ")";
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    }
+
+    /* o fragmento: duas metades de vidro, ouro e prata, unidas por uma rachadura dourada */
+    var T = [0, -215], B = [18, 215];
+    var crack = [[-10,-120],[14,-50],[-8,30],[16,120]];
+    var leftPts = [T, [-64,-88], [-92,34], [-30,128], B].concat(crack.slice().reverse());
+    var rightPts = [T, [62,-128], [96,-22], [64,92], B].concat(crack.slice().reverse());
+    var halo = ctx.createRadialGradient(cx, cy, 20, cx, cy, 300);
+    halo.addColorStop(0, "rgba(255,240,200,0.35)"); halo.addColorStop(1, "rgba(255,240,200,0)");
+    ctx.fillStyle = halo; ctx.fillRect(ax, ay, aw, ah);
+
+    var gL = ctx.createLinearGradient(cx - 95, cy - 215, cx + 10, cy + 215);
+    gL.addColorStop(0, "#fff3c4"); gL.addColorStop(0.5, "#d9a02e"); gL.addColorStop(1, "#7a4f10");
+    var gR = ctx.createLinearGradient(cx + 100, cy - 215, cx, cy + 215);
+    gR.addColorStop(0, "#f4f7ff"); gR.addColorStop(0.5, "#9fb2e6"); gR.addColorStop(1, "#44588f");
+    ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
+    ctx.fillStyle = gL; poly(leftPts, cx, cy); ctx.fill();
+    ctx.fillStyle = gR; poly(rightPts, cx, cy); ctx.fill();
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+    /* facetas */
+    ctx.lineWidth = 1.5;
+    [[[-10,-120],[-64,-88]],[[14,-50],[-92,34]],[[-8,30],[-30,128]],[[16,120],[-30,128]]].forEach(function(l){
+      ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.beginPath(); ctx.moveTo(cx + l[0][0], cy + l[0][1]); ctx.lineTo(cx + l[1][0], cy + l[1][1]); ctx.stroke();
+    });
+    [[[-10,-120],[62,-128]],[[14,-50],[96,-22]],[[-8,30],[64,92]],[[16,120],[64,92]]].forEach(function(l){
+      ctx.strokeStyle = "rgba(20,30,70,0.30)"; ctx.beginPath(); ctx.moveTo(cx + l[0][0], cy + l[0][1]); ctx.lineTo(cx + l[1][0], cy + l[1][1]); ctx.stroke();
+    });
+    ctx.fillStyle = "rgba(255,255,255,0.20)"; poly([[-64,-88],[-10,-120],[14,-50],[-92,34]], cx, cy); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.16)"; poly([[62,-128],[-10,-120],[14,-50],[96,-22]], cx, cy); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 2;
+    poly(leftPts, cx, cy); ctx.stroke(); poly(rightPts, cx, cy); ctx.stroke();
+
+    /* rachadura dourada (kintsugi) */
+    var path = [T].concat(crack, [B]);
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.shadowColor = "rgba(255,220,120,0.95)"; ctx.shadowBlur = 22;
+    ctx.strokeStyle = "#ffd873"; ctx.lineWidth = 6;
+    ctx.beginPath(); path.forEach(function(p, i){ if(i) ctx.lineTo(cx + p[0], cy + p[1]); else ctx.moveTo(cx + p[0], cy + p[1]); }); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.strokeStyle = "#fff6d6"; ctx.lineWidth = 2;
+    ctx.beginPath(); path.forEach(function(p, i){ if(i) ctx.lineTo(cx + p[0], cy + p[1]); else ctx.moveTo(cx + p[0], cy + p[1]); }); ctx.stroke();
+
+    /* estilhaços soltos */
+    for(var f = 0; f < 7; f++){
+      var fx = ax + 50 + rnd() * (aw - 100), fy = ay + 40 + rnd() * (ah - 80);
+      if(Math.abs(fx - cx) < 130 && Math.abs(fy - cy) < 230){ fx += (fx < cx ? -150 : 150); }
+      var fr = 10 + rnd() * 20, rot = rnd() * Math.PI;
+      ctx.save(); ctx.translate(fx, fy); ctx.rotate(rot);
+      ctx.fillStyle = (f % 2 ? "rgba(159,178,230,0.85)" : "rgba(233,185,70,0.85)");
+      ctx.beginPath(); ctx.moveTo(0, -fr); ctx.lineTo(fr * 0.6, fr * 0.2); ctx.lineTo(-fr * 0.2, fr); ctx.lineTo(-fr * 0.7, -fr * 0.1); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    /* moldura da janela */
+    ctx.strokeStyle = fg; ctx.lineWidth = 5; rr(ax, ay, aw, ah, 14); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1.5; rr(ax + 8, ay + 8, aw - 16, ah - 16, 9); ctx.stroke();
+
+    /* faixa de tipo, com o emblema do Sol e da Lua */
+    ctx.fillStyle = GOLD; ctx.font = "14px " + MONO; spaced(3);
+    ctx.fillText("RELÍQUIA · FRAGMENTO DE MESA", 60, 738); spaced(0);
+    if(GODS_IMG.complete && GODS_IMG.naturalWidth){ ctx.drawImage(GODS_IMG, W - 60 - 44, 712, 44, 44); }
+    ctx.textAlign = "right"; ctx.fillStyle = "#b0a999"; ctx.font = "13px " + MONO; spaced(2);
+    ctx.fillText("KAOS · PRÓLOGO", W - 60 - 56, 738); spaced(0); ctx.textAlign = "left";
+
+    /* caixa de texto */
+    var py = 772;
+    ctx.font = "22px " + SERIF;
+    var abilLines = wrap("Some +2 a rolagens de Percepção ou Empatia quando o fragmento reagir à cena.", 700);
+    ctx.font = "italic 21px " + SERIF;
+    var descLines = wrap("Um estilhaço vítreo que reflete o ouro do dia e a prata da noite. Quem o carrega aprendeu a olhar uma guerra pelos dois lados e a desconfiar de certezas cegas.", 700);
+    var panelH = 70 + abilLines.length * 32 + 34 + descLines.length * 31 + 84;
+    ctx.fillStyle = "rgba(255,255,255,0.04)"; rr(60, py, 780, panelH, 14); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1.5; rr(60, py, 780, panelH, 14); ctx.stroke();
+    var ty = py + 48;
+    ctx.fillStyle = GOLD; ctx.font = "bold 30px " + SERIF;
+    ctx.fillText("\u2726  Reflexo das Duas Luzes", 90, ty);
+    ctx.fillStyle = "#f0eadc"; ctx.font = "22px " + SERIF;
+    abilLines.forEach(function(ln, k){ ctx.fillText(ln, 90, ty + 42 + k * 32); });
+    var dy0 = ty + 42 + abilLines.length * 32 + 6;
+    ctx.strokeStyle = "rgba(212,167,44,0.35)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(90, dy0); ctx.lineTo(810, dy0); ctx.stroke();
+    ctx.fillStyle = "#cfc8ba"; ctx.font = "italic 21px " + SERIF;
+    descLines.forEach(function(ln, k){ ctx.fillText(ln, 90, dy0 + 34 + k * 31); });
+    var fy0 = dy0 + 34 + descLines.length * 31 + 14;
+    ctx.fillStyle = "#8f8979"; ctx.font = "italic 18px " + SERIF;
+    ctx.fillText("\u201CNenhum dos lados saiu com as mãos limpas.\u201D", 90, fy0);
+
+    /* comprovante: seis selos, data e código */
+    var sy0 = py + panelH + 34;
+    ctx.fillStyle = "#b0a999"; ctx.font = "12px " + MONO; spaced(3);
+    ctx.fillText("SEIS VIDAS VIVIDAS", 60, sy0); spaced(0);
+    R.forEach(function(x, i){
+      var sx0 = 60 + 27 + i * 66, scy = sy0 + 44;
+      ctx.beginPath(); ctx.arc(sx0, scy, 27, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fill();
+      ctx.strokeStyle = x.c; ctx.lineWidth = 2.5; ctx.stroke();
+      if(sig[i]) ctx.drawImage(sig[i], sx0 - 19, scy - 19, 38, 38);
+      var end = Done[i];
+      if(end === "A" || end === "B"){
+        ctx.fillStyle = "#b0a999"; ctx.font = "11px " + MONO; ctx.textAlign = "center";
+        ctx.fillText("final " + end, sx0, scy + 44); ctx.textAlign = "left";
+      }
+    });
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#b0a999"; ctx.font = "12px " + MONO; spaced(3);
+    ctx.fillText("CONCEDIDA EM", W - 60, sy0); spaced(0);
+    ctx.fillStyle = "#f0eadc"; ctx.font = "22px " + MONO;
+    ctx.fillText(dateStr, W - 60, sy0 + 32);
+    ctx.fillStyle = GOLD; ctx.font = "bold 22px " + MONO; spaced(2);
+    ctx.fillText(rel.code, W - 60, sy0 + 68); spaced(0);
+    ctx.textAlign = "left";
+
+    /* rodapé */
+    ctx.textAlign = "center"; ctx.fillStyle = "#7a7468"; ctx.font = "12px " + MONO; spaced(2);
+    ctx.fillText("KAOS: A JORNADA DOS NÃO HERÓIS · CARTA DA RELÍQUIA · Nº 001", W / 2, H - 38); spaced(0);
+    ctx.textAlign = "left";
+
+    /* brilho de carta holográfica */
+    ctx.globalCompositeOperation = "screen";
+    var holo = ctx.createLinearGradient(0, 0, W, H);
+    holo.addColorStop(0, "rgba(255,255,255,0)"); holo.addColorStop(0.32, "rgba(212,167,44,0.07)");
+    holo.addColorStop(0.5, "rgba(255,255,255,0.10)"); holo.addColorStop(0.68, "rgba(123,143,199,0.09)");
+    holo.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = holo; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "source-over";
+
+    var link = document.createElement("a");
+    link.download = "KAOS_Carta_Fragmento_da_Aurora_Partida.png";
+    link.href = c.toDataURL("image/png");
+    link.click();
+    SFX.cardFlip();
+  });
+}
+
+/* =====================================================
+   CARTAS DA SELEÇÃO: arte detalhada por povo (desenhadas em canvas)
+   ===================================================== */
+var RACE_CARDS = [];
+
+function buildRaceCards(){
+  var W = 600, H = 936, DPR = 1.25;
+  var GOLD = "#d4a72c", SERIF = "Georgia, serif", MONO = "monospace";
+
+  function rgba(hex, a){
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+  function loadSvg(markup){
+    return new Promise(function(res){
+      var im = new Image();
+      var u = URL.createObjectURL(new Blob([markup], {type: "image/svg+xml;charset=utf-8"}));
+      im.onload = function(){ URL.revokeObjectURL(u); res(im); };
+      im.onerror = function(){ URL.revokeObjectURL(u); res(null); };
+      im.src = u;
+    });
+  }
+  var godsReady = new Promise(function(res){
+    if(GODS_IMG.complete) res(); else { GODS_IMG.onload = res; GODS_IMG.onerror = res; }
+  });
+  var jobs = R.map(function(x, i){
+    return loadSvg(SIGILS[i].replace("<svg ",
+      '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" fill="none" stroke="' + x.c + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" '));
+  });
+
+  function biomeArt(ctx, biome, ax, ay, aw, ah, col){
+    var by = ay + ah;
+    ctx.fillStyle = "rgba(5,6,9,0.9)";
+    if(biome === "hill"){
+      ctx.beginPath(); ctx.moveTo(ax, by); ctx.lineTo(ax, by - 70);
+      ctx.bezierCurveTo(ax + 120, by - 135, ax + 200, by - 60, ax + 300, by - 98);
+      ctx.bezierCurveTo(ax + 390, by - 128, ax + 450, by - 70, ax + aw, by - 88);
+      ctx.lineTo(ax + aw, by); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = rgba(col, 0.55); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ax, by - 70);
+      ctx.bezierCurveTo(ax + 120, by - 135, ax + 200, by - 60, ax + 300, by - 98);
+      ctx.bezierCurveTo(ax + 390, by - 128, ax + 450, by - 70, ax + aw, by - 88); ctx.stroke();
+      ctx.strokeStyle = "rgba(225,220,208,0.5)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ax + 410, by - 100); ctx.lineTo(ax + 410, by - 170); ctx.stroke();
+      ctx.fillStyle = rgba(col, 0.8);
+      ctx.beginPath(); ctx.moveTo(ax + 410, by - 168); ctx.lineTo(ax + 448, by - 156); ctx.lineTo(ax + 410, by - 142); ctx.closePath(); ctx.fill();
+    } else if(biome === "tent"){
+      ctx.fillRect(ax, by - 34, aw, 34);
+      ctx.beginPath(); ctx.moveTo(ax + 120, by - 30); ctx.lineTo(ax + 256, by - 150); ctx.lineTo(ax + 392, by - 30); ctx.closePath(); ctx.fill();
+      var lg = ctx.createRadialGradient(ax + 256, by - 62, 4, ax + 256, by - 62, 70);
+      lg.addColorStop(0, "rgba(255,200,110,0.85)"); lg.addColorStop(1, "rgba(255,200,110,0)");
+      ctx.fillStyle = lg; ctx.fillRect(ax + 170, by - 140, 170, 140);
+      ctx.fillStyle = "rgba(255,214,140,0.9)";
+      ctx.beginPath(); ctx.moveTo(ax + 238, by - 30); ctx.lineTo(ax + 256, by - 92); ctx.lineTo(ax + 274, by - 30); ctx.closePath(); ctx.fill();
+    } else if(biome === "valley"){
+      ctx.fillRect(ax, by - 40, aw, 40);
+      for(var k = 0; k < 8; k++){
+        var tx = ax + 30 + k * 66, th = 74 + ((k * 37) % 48);
+        for(var l = 0; l < 3; l++){
+          var w2 = 42 - l * 9, y2 = by - 36 - l * th * 0.3;
+          ctx.beginPath(); ctx.moveTo(tx - w2, y2); ctx.lineTo(tx, y2 - th * 0.55); ctx.lineTo(tx + w2, y2); ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.strokeStyle = "rgba(190,205,235,0.35)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ax, by - 14); ctx.bezierCurveTo(ax + 150, by - 28, ax + 330, by - 4, ax + aw, by - 18); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(ax, by); ctx.lineTo(ax, by - 62);
+      ctx.bezierCurveTo(ax + 140, by - 80, ax + 340, by - 50, ax + aw, by - 66);
+      ctx.lineTo(ax + aw, by); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(225,220,208,0.2)"; ctx.lineWidth = 1.5;
+      for(var w = 0; w < 4; w++){
+        var wy = by - 40 + w * 10;
+        ctx.beginPath(); ctx.moveTo(ax + 10, wy);
+        ctx.bezierCurveTo(ax + 120, wy - 8, ax + 200, wy + 8, ax + 300, wy);
+        ctx.bezierCurveTo(ax + 380, wy - 8, ax + 440, wy + 8, ax + aw - 10, wy); ctx.stroke();
+      }
+    }
+  }
+
+  function draw(x, i, sig){
+    var c = document.createElement("canvas");
+    c.width = W * DPR; c.height = H * DPR;
+    var ctx = c.getContext("2d");
+    ctx.scale(DPR, DPR);
+    function spaced(px){ try{ ctx.letterSpacing = px + "px"; }catch(e){} }
+    function rr(x0, y0, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x0 + r, y0); ctx.arcTo(x0 + w, y0, x0 + w, y0 + h, r); ctx.arcTo(x0 + w, y0 + h, x0, y0 + h, r);
+      ctx.arcTo(x0, y0 + h, x0, y0, r); ctx.arcTo(x0, y0, x0 + w, y0, r); ctx.closePath();
+    }
+    function wrap(text, maxW){
+      var words = String(text).split(" "), out = [], cur = "";
+      words.forEach(function(w){
+        var t = cur ? cur + " " + w : w;
+        if(ctx.measureText(t).width > maxW && cur){ out.push(cur); cur = w; } else cur = t;
+      });
+      if(cur) out.push(cur);
+      return out;
+    }
+    var seed = (i + 3) * 7919;
+    function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+    /* item e bônus, a partir do dado do povo */
+    var itemFull = x.traits[2][1], itemName = itemFull, bonusN = "1", tags = [];
+    var m = itemFull.match(/^(.*?)\s*\(\+(\d+)\s+([^)]+)\)\s*$/);
+    if(m){ itemName = m[1]; bonusN = m[2]; tags = m[3].split("/").map(function(s){ return s.trim(); }); }
+
+    /* corpo e moldura */
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#12141c"); bg.addColorStop(1, "#07080c");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var tint = ctx.createRadialGradient(W / 2, 120, 10, W / 2, 300, 520);
+    tint.addColorStop(0, rgba(x.c, 0.22)); tint.addColorStop(1, rgba(x.c, 0));
+    ctx.fillStyle = tint; ctx.fillRect(0, 0, W, H);
+    var fg = ctx.createLinearGradient(0, 0, W, H);
+    fg.addColorStop(0, "#f7e2a0"); fg.addColorStop(0.5, "#b98a1e"); fg.addColorStop(1, "#f1d27a");
+    ctx.strokeStyle = fg; ctx.lineWidth = 12; rr(6, 6, W - 12, H - 12, 28); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1.5; rr(24, 24, W - 48, H - 48, 18); ctx.stroke();
+
+    /* cabeçalho: selo do povo, nome e bônus */
+    ctx.beginPath(); ctx.arc(86, 98, 38, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fill();
+    ctx.strokeStyle = x.c; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); ctx.setLineDash([2, 5]); ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.arc(86, 98, 46, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    if(sig) ctx.drawImage(sig, 86 - 27, 98 - 27, 54, 54);
+    ctx.fillStyle = x.c; ctx.font = "15px " + MONO; spaced(3);
+    ctx.fillText("CARTA " + x.num, 146, 60); spaced(0);
+    var fs = 56;
+    for(; fs > 28; fs--){ ctx.font = "bold " + fs + "px " + SERIF; if(ctx.measureText(x.n).width <= 312) break; }
+    ctx.fillStyle = "#f7f1e3"; ctx.font = "bold " + fs + "px " + SERIF;
+    ctx.fillText(x.n, 146, 116);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#b0a999"; ctx.font = "13px " + MONO; spaced(2);
+    ctx.fillText("BÔNUS", W - 44, 58); spaced(0);
+    ctx.fillStyle = GOLD; ctx.font = "bold 64px " + SERIF;
+    ctx.fillText("+" + bonusN, W - 44, 112);
+    ctx.fillStyle = "#cfc8ba"; ctx.font = "15px " + MONO;
+    ctx.fillText(tags.join(" / ").toUpperCase(), W - 44, 138);
+    ctx.textAlign = "left";
+
+    /* janela da arte */
+    var ax = 44, ay = 154, aw = W - 88, ah = 372, cx = W / 2, cy = ay + ah * 0.42;
+    ctx.save();
+    rr(ax, ay, aw, ah, 12); ctx.clip();
+    var sky = ctx.createLinearGradient(0, ay, 0, ay + ah);
+    sky.addColorStop(0, "#0b0d14"); sky.addColorStop(0.6, rgba(x.c, 0.20)); sky.addColorStop(1, "#0b0c11");
+    ctx.fillStyle = sky; ctx.fillRect(ax, ay, aw, ah);
+    var glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 250);
+    glow.addColorStop(0, rgba(x.c, 0.5)); glow.addColorStop(1, rgba(x.c, 0));
+    ctx.fillStyle = glow; ctx.fillRect(ax, ay, aw, ah);
+    if(GODS_IMG.complete && GODS_IMG.naturalWidth){
+      ctx.globalAlpha = 0.06; ctx.drawImage(GODS_IMG, cx - 215, cy - 215, 430, 430); ctx.globalAlpha = 1;
+    }
+    for(var d = 0; d < 70; d++){
+      var dx = ax + rnd() * aw, dy = ay + rnd() * ah, dp = rnd();
+      ctx.beginPath(); ctx.strokeStyle = "rgba(225,220,208," + (0.03 + dp * 0.06).toFixed(3) + ")";
+      ctx.lineWidth = 0.6 + dp * 0.7; ctx.moveTo(dx, dy); ctx.lineTo(dx - 3, dy + 12 + dp * 22); ctx.stroke();
+    }
+    for(var s = 0; s < 40; s++){
+      ctx.fillStyle = "rgba(255,246,214," + (0.25 + rnd() * 0.55).toFixed(2) + ")";
+      ctx.beginPath(); ctx.arc(ax + rnd() * aw, ay + rnd() * ah * 0.8, 0.7 + rnd() * 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+    biomeArt(ctx, x.biome, ax, ay, aw, ah, x.c);
+    ctx.beginPath(); ctx.arc(cx, cy, 120, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.fill();
+    ctx.strokeStyle = rgba(x.c, 0.7); ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.save(); ctx.setLineDash([3, 9]); ctx.globalAlpha = 0.5;
+    ctx.beginPath(); ctx.arc(cx, cy, 134, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    if(sig){
+      ctx.shadowColor = x.c; ctx.shadowBlur = 30;
+      ctx.drawImage(sig, cx - 92, cy - 92, 184, 184);
+      ctx.shadowBlur = 0;
+      ctx.drawImage(sig, cx - 92, cy - 92, 184, 184);
+    }
+    ctx.restore();
+    ctx.strokeStyle = fg; ctx.lineWidth = 4; rr(ax, ay, aw, ah, 12); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1; rr(ax + 7, ay + 7, aw - 14, ah - 14, 8); ctx.stroke();
+
+    /* faixa de tipo */
+    ctx.fillStyle = GOLD; ctx.font = "16px " + MONO; spaced(2);
+    ctx.fillText(("POVO · " + x.role).toUpperCase(), 44, 562); spaced(0);
+    ctx.textAlign = "right"; ctx.fillStyle = "#cfc8ba"; ctx.font = "16px " + MONO; spaced(2);
+    ctx.fillText(x.num + " / VI", W - 44, 562); spaced(0); ctx.textAlign = "left";
+
+    /* caixa de texto: item, efeito e fala do povo (letras grandes, para ler em tamanho pequeno) */
+    var py = 580, ph = H - py - 58;
+    ctx.fillStyle = "rgba(255,255,255,0.05)"; rr(44, py, aw, ph, 12); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1.5; rr(44, py, aw, ph, 12); ctx.stroke();
+    var nfs = 40;
+    for(; nfs > 26; nfs--){ ctx.font = "bold " + nfs + "px " + SERIF; if(ctx.measureText(itemName).width <= aw - 84) break; }
+    ctx.fillStyle = x.c; ctx.font = "bold " + nfs + "px " + SERIF;
+    ctx.fillText("\u2726 " + itemName, 66, py + 56);
+    ctx.fillStyle = "#f4efe3"; ctx.font = "31px " + SERIF;
+    var eff = "Some +" + bonusN + " a rolagens de " + (tags.length ? tags.join(" ou ") : "etiqueta") + " quando o item entrar em cena.";
+    var lines = wrap(eff, aw - 44);
+    lines.forEach(function(ln, k){ ctx.fillText(ln, 66, py + 104 + k * 40); });
+    var dyl = py + 104 + (lines.length - 1) * 40 + 24;
+    ctx.strokeStyle = rgba(x.c, 0.5); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(66, dyl); ctx.lineTo(44 + aw - 22, dyl); ctx.stroke();
+    ctx.fillStyle = "#e0d9ca"; ctx.font = "italic 31px " + SERIF;
+    wrap("\u201C" + x.q + "\u201D", aw - 44).forEach(function(ln, k){ ctx.fillText(ln, 66, dyl + 46 + k * 38); });
+
+    /* brilho de carta holográfica */
+    ctx.globalCompositeOperation = "screen";
+    var holo = ctx.createLinearGradient(0, 0, W, H);
+    holo.addColorStop(0, "rgba(255,255,255,0)"); holo.addColorStop(0.32, "rgba(212,167,44,0.06)");
+    holo.addColorStop(0.5, "rgba(255,255,255,0.09)"); holo.addColorStop(0.68, "rgba(123,143,199,0.08)");
+    holo.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = holo; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "source-over";
+    return c.toDataURL("image/jpeg", 0.92);
+  }
+
+  return Promise.all([godsReady].concat(jobs)).then(function(res){
+    var sig = res.slice(1);
+    RACE_CARDS = R.map(function(x, i){ return draw(x, i, sig[i]); });
+  });
+}
+
 function audioBtnHTML(){
   var on = SFX.isOn();
   return '<button class="audio-btn'+(on?' on':'')+'" data-audio="1" title="Alternar som ambiente">'+(on?'Som: Ligado':'Som: Mudo')+'</button>';
@@ -2149,12 +2627,19 @@ function draw(){
     h+='<button class="fan-arrow prev" data-step="-1" aria-label="Anterior">‹</button>';
     R.forEach(function(x,i){
       var pos = fanPos(i, Sel, R.length);
-      h+='<div class="t-card" data-pos="'+pos+'" data-sel="'+i+'" style="--ac:'+x.c+'">'
-        +'<span class="t-num">'+x.num+'</span>'
-        +'<div class="t-sigil">'+SIGILS[i]+'</div>'
-        +'<div class="t-foot"><span class="t-role">'+x.role+'</span>'
-        +(Done[i] ? '<span class="t-lived">Vivida</span>' : '')
-        +'</div></div>';
+      if(RACE_CARDS[i]){
+        h+='<div class="t-card has-img" data-pos="'+pos+'" data-sel="'+i+'" style="--ac:'+x.c+'">'
+          +'<img class="t-img" src="'+RACE_CARDS[i]+'" alt="Carta '+x.num+': '+x.n+', '+x.role+'" draggable="false">'
+          +(Done[i] ? '<span class="t-lived">Vivida</span>' : '')
+          +'</div>';
+      } else {
+        h+='<div class="t-card" data-pos="'+pos+'" data-sel="'+i+'" style="--ac:'+x.c+'">'
+          +'<span class="t-num">'+x.num+'</span>'
+          +'<div class="t-sigil">'+SIGILS[i]+'</div>'
+          +'<div class="t-foot"><span class="t-role">'+x.role+'</span>'
+          +(Done[i] ? '<span class="t-lived">Vivida</span>' : '')
+          +'</div></div>';
+      }
     });
     h+='<button class="fan-arrow next" data-step="1" aria-label="Próxima">›</button>';
     h+='</div>';
@@ -2191,6 +2676,7 @@ function draw(){
       +'<div class="artifact-head"><span class="artifact-kicker">Relíquia Desbloqueada · Bônus de Mesa RPG</span><span class="artifact-stat">+2 Percepção / Empatia</span></div>'
       +'<h3 class="artifact-title">Fragmento da Aurora Partida</h3>'
       +'<p class="artifact-desc">Você não olhou a guerra por um lado só — a justiça está do seu lado. Ao criar seu personagem em KAOS, você carrega este estilhaço vítreo que reflete tanto o ouro do dia quanto a prata da noite, concedendo vantagem em testes para compreender motivações de outros povos e resistir a dogmas cegos.</p>'
+      +'<button class="copy-sheet-btn" data-relic="1" style="margin-top:14px">Baixar a carta da Relíquia (PNG)</button>'
       +'</div>';
     h+='</div><button class="go" data-reset="1" style="--ac:#d4a72c">Apagar todas as memórias e recomeçar ↺</button></div>';
   }
@@ -2253,7 +2739,7 @@ function draw(){
 
     if(st==11 || st==12){
       var A=AB(x), w=R4[S.r][A?0:1];
-      if(st==12){ Done[S.r]=1; saveDone(); }
+      if(st==12){ Done[S.r]=A?"A":"B"; saveDone(); }
       h+='<div class="box"><p>'+w[st-11]+'</p></div>';
       if(st==11){
         h+='<button class="go" data-n="12">Continuar ▸</button>';
@@ -2280,7 +2766,7 @@ function draw(){
             +'<div class="ds-block"><span>Item de Partida</span><b>'+itemHTML(x.traits[2][1])+'</b></div>'
             +'<div class="ds-block"><span>Temperamento Base</span><b>'+x.traits[0][1]+'</b></div>'
           +'</div>'
-          +'<p class="ds-rule">Bônus de etiqueta: some o bônus a qualquer rolagem em que o item ou a etiqueta entre em cena. O mestre decide quando.</p>'
+          +'<p class="ds-rule">Bônus de etiqueta: some o bônus a qualquer rolagem em que o item ou a etiqueta entre em cena.</p>'
           +'<div class="ds-scars">'+scarsHtml+'</div>'
           +'<p class="ds-hook">'+hookText+'</p>'
           +(nextDoneCount >= 6 ? '<div class="ds-relic-mini">✦ Relíquia Desbloqueada: Fragmento da Aurora Partida (+2 Percepção / Empatia)</div>' : '')
@@ -2320,6 +2806,10 @@ app.onclick=function(e){
   if(d.audio!=null){
     SFX.toggle(getStateName(), getCurrentBiome());
     draw();
+    return;
+  }
+  if(d.relic!=null){
+    downloadRelicCard();
     return;
   }
   if(d.copy!=null){
@@ -2377,6 +2867,7 @@ document.onkeydown=function(e){
 };
 
 draw();
+buildRaceCards().then(function(){ if(S.view === "hub") draw(); });
 </script>
 </body>
 </html>
