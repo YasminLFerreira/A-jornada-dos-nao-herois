@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KAOS: A Jornada dos Não Heróis</title>
+<style>
+:root {
+  --bg: #0b0c0e;
+  --fg: #e8e2d5;
+  --card: rgba(20, 22, 27, 0.88);
+  --mut: #948d80;
+  --gold: #d4a72c;
+  --ac: #c0583e;
+  box-sizing: border-box;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 17.5px/1.68 "Georgia", "Times New Roman", serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 1.2s ease;
+}
+
+/* Chuva Dinâmica */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.08;
+  background: repeating-linear-gradient(108deg, transparent 0 14px, var(--fg) 14px 15px, transparent 15px 40px);
+  background-size: 120px 120px;
+  animation: rain 0.65s linear infinite;
+  transition: opacity 1.5s ease;
+}
+body[data-state="silence"]::before {
+  opacity: 0.01;
+  animation-play-state: paused;
+}
+body[data-state="sky"]::before {
+  opacity: 0.025;
+  animation-duration: 1.4s;
+}
+@keyframes rain {
+  to { transform: translate(-24px, 80px); }
+}
+
+/* Halo Atmosférico + Brasas */
+.ambience {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 35%, var(--ac-glow, rgba(192,88,62,0.16)), rgba(10,12,11,0.96) 72%);
+  transition: background 1.2s ease;
+}
+body[data-state="sky"] .ambience {
+  background: 
+    radial-gradient(circle at 18% 18%, rgba(235, 185, 60, 0.24), transparent 52%),
+    radial-gradient(circle at 82% 82%, rgba(150, 175, 225, 0.22), transparent 52%);
+}
+
+/* Astros do Ato IV (Sol e Lua Divididos) */
+.celestial-sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+body[data-state="sky"] .celestial-sky {
+  opacity: 1;
+}
+.sun-orb {
+  position: absolute;
+  top: 7%;
+  left: 10%;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 228, 138, 0.35), rgba(212, 167, 44, 0.08) 65%, transparent 72%);
+  box-shadow: 0 0 45px rgba(212, 167, 44, 0.25);
+}
+.moon-orb {
+  position: absolute;
+  bottom: 9%;
+  right: 11%;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-shadow: -12px 6px 0 0 rgba(185, 205, 240, 0.24);
+  filter: drop-shadow(0 0 24px rgba(150, 175, 225, 0.25));
+}
+
+.embers {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.embers span {
+  position: absolute;
+  bottom: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(235, 165, 70, 0.55), transparent 70%);
+  filter: blur(2px);
+  animation: floatEmber linear infinite;
+}
+@keyframes floatEmber {
+  0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+  25% { opacity: 0.65; }
+  80% { opacity: 0.35; }
+  100% { transform: translateY(-105vh) translateX(35px) scale(1.3); opacity: 0; }
+}
+
+/* Marca D'Água Gigante do Símbolo da Raça na Rota */
+.route-watermark {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(460px, 84vw);
+  height: min(460px, 84vw);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+  color: var(--ac);
+  opacity: 0.045;
+  animation: slowSpin 90s linear infinite;
+  transition: color 0.8s ease, opacity 0.8s ease;
+}
+.route-watermark svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 0.9;
+}
+@keyframes slowSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+main {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 20px calc(52px + env(safe-area-inset-bottom, 0px));
+}
+
+.screen {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Barra Superior */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  min-height: 30px;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.crumb {
+  font: 12px/1.4 "Georgia", serif;
+  letter-spacing: 0.04em;
+  color: var(--mut);
+}
+.crumb b {
+  color: #f0eadc;
+  font-weight: normal;
+}
+.abort, .audio-btn {
+  width: auto;
+  margin: 0;
+  padding: 5px 11px;
+  font: 10.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mut);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.abort:hover, .audio-btn:hover {
+  color: var(--fg);
+  border-color: var(--ac);
+  transform: none;
+}
+.audio-btn.on {
+  color: #e8d399;
+  border-color: rgba(212, 167, 44, 0.4);
+}
+.traces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.trace-pill {
+  font: 10.5px ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  color: var(--ac);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+/* =====================================================
+   TELA DE PRÓLOGO (AMBIENTAÇÃO RPG)
+   ===================================================== */
+.prologue-wrap {
+  max-width: 620px;
+  margin: 12px auto 0;
+}
+.prologue-kicker {
+  font: 11px ui-monospace, monospace;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.prologue-title {
+  font-size: 34px;
+  font-weight: normal;
+  letter-spacing: 0.03em;
+  line-height: 1.18;
+  margin: 0 0 6px;
+  color: #f6f1e6;
+}
+.prologue-sub {
+  font-size: 16.5px;
+  font-style: italic;
+  color: var(--mut);
+  margin: 0 0 22px;
+}
+.prologue-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+@media (max-width: 560px) {
+  .prologue-grid { grid-template-columns: 1fr; }
+}
+.p-pillar {
+  background: rgba(22, 24, 30, 0.72);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 8px;
+  padding: 15px 17px;
+}
+.p-pillar h3 {
+  font: 10.5px ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  margin: 0 0 6px;
+}
+.p-pillar p {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #cfc8ba;
+  margin: 0;
+}
+.prologue-cta {
+  text-align: center;
+  border-color: rgba(212, 167, 44, 0.55);
+  background: linear-gradient(135deg, rgba(212, 167, 44, 0.12), rgba(255,255,255,0.02));
+  color: #f7eed6;
+  font-size: 16.5px;
+  letter-spacing: 0.04em;
+  padding: 16px 20px;
+}
+
+/* =====================================================
+   LEQUE DE TARÔ ESTILO DRAGON AGE: INQUISITION
+   ===================================================== */
+.fan-stage {
+  position: relative;
+  height: 330px;
+  margin: 6px auto 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+.t-card {
+  position: absolute;
+  width: 186px;
+  height: 290px;
+  border-radius: 6px;
+  background: linear-gradient(165deg, #23211d 0%, #141417 55%, #0e0f12 100%);
+  border: 1px solid rgba(212, 167, 44, 0.25);
+  box-shadow: 0 18px 42px rgba(0,0,0,0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 14px;
+  cursor: pointer;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
+}
+.t-card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(212, 167, 44, 0.22);
+  border-radius: 3px;
+  pointer-events: none;
+}
+.t-card::after {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+.t-card[data-pos="0"] {
+  z-index: 10;
+  transform: translateX(0) translateY(-6px) rotate(0deg) scale(1.06);
+  border-color: var(--ac);
+  box-shadow: 0 24px 55px rgba(0,0,0,0.88), 0 0 28px var(--ac-glow, rgba(212,167,44,0.22));
+  filter: brightness(1.06);
+}
+.t-card[data-pos="-1"] {
+  z-index: 7;
+  transform: translateX(-148px) translateY(14px) rotate(-9deg) scale(0.92);
+  filter: brightness(0.55) saturate(0.7);
+}
+.t-card[data-pos="1"] {
+  z-index: 7;
+  transform: translateX(148px) translateY(14px) rotate(9deg) scale(0.92);
+  filter: brightness(0.55) saturate(0.7);
+}
+.t-card[data-pos="-2"] {
+  z-index: 4;
+  transform: translateX(-262px) translateY(42px) rotate(-18deg) scale(0.82);
+  filter: brightness(0.32) saturate(0.5);
+}
+.t-card[data-pos="2"] {
+  z-index: 4;
+  transform: translateX(262px) translateY(42px) rotate(18deg) scale(0.82);
+  filter: brightness(0.32) saturate(0.5);
+}
+.t-card[data-pos="3"] {
+  z-index: 1;
+  transform: translateX(0) translateY(60px) scale(0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+.t-card:not([data-pos="0"]):hover {
+  filter: brightness(0.82) saturate(0.9);
+}
+
+.t-num {
+  font: 11px ui-monospace, monospace;
+  letter-spacing: 0.24em;
+  color: var(--ac);
+}
+.t-sigil {
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ac);
+  filter: drop-shadow(0 0 12px rgba(0,0,0,0.65));
+}
+.t-sigil svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.3;
+}
+.t-foot { text-align: center; }
+.t-role {
+  display: block;
+  font: 9.5px ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--mut);
+}
+.t-lived {
+  display: inline-block;
+  margin-top: 5px;
+  font: 9px ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #e8d399;
+  border: 1px solid rgba(212,167,44,0.35);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.fan-arrow {
+  position: absolute;
+  z-index: 15;
+  top: 48%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  background: rgba(15, 16, 20, 0.85);
+  border: 1px solid rgba(212, 167, 44, 0.45);
+  color: #e8d399;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.fan-arrow:hover {
+  background: rgba(212, 167, 44, 0.2);
+  border-color: #f5df9e;
+  transform: translateY(-50%) scale(1.08);
+}
+.fan-arrow.prev { left: calc(50% - 124px); }
+.fan-arrow.next { right: calc(50% - 124px); }
+
+@media (max-width: 560px) {
+  .fan-stage { height: 295px; }
+  .t-card { width: 158px; height: 248px; padding: 14px 10px; }
+  .t-card[data-pos="-1"] { transform: translateX(-105px) translateY(14px) rotate(-9deg) scale(0.88); }
+  .t-card[data-pos="1"] { transform: translateX(105px) translateY(14px) rotate(9deg) scale(0.88); }
+  .t-card[data-pos="-2"], .t-card[data-pos="2"] { opacity: 0; pointer-events: none; }
+  .fan-arrow.prev { left: calc(50% - 106px); }
+  .fan-arrow.next { right: calc(50% - 106px); }
+}
+
+/* Bloco Centralizado Inferior + Ficha de Interpretação RPG */
+.inquisition-lore {
+  text-align: center;
+  max-width: 600px;
+  margin: 4px auto 0;
+  animation: rise 0.35s ease forwards;
+}
+.inquisition-title {
+  font-size: 27px;
+  font-weight: normal;
+  color: #f6f1e6;
+  margin: 0 0 6px;
+  letter-spacing: 0.02em;
+}
+.inquisition-desc {
+  font: 12px/1.62 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #cbc4b6;
+  margin: 0 0 14px;
+}
+.rpg-traits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 auto 18px;
+  text-align: left;
+}
+@media (max-width: 560px) {
+  .rpg-traits { grid-template-columns: 1fr; }
+}
+.trait-box {
+  background: rgba(18, 20, 26, 0.78);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-top: 2px solid var(--ac);
+  border-radius: 6px;
+  padding: 9px 11px;
+}
+.trait-box span {
+  display: block;
+  font: 9.5px ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ac);
+  margin-bottom: 3px;
+}
+.trait-box b {
+  font: 12.5px/1.4 "Georgia", serif;
+  font-weight: normal;
+  color: #e6e0d4;
+}
+.confirm-btn {
+  max-width: 320px;
+  margin: 0 auto;
+  text-align: center;
+  border: 1px solid var(--ac);
+  background: rgba(255,255,255,0.04);
+  font-size: 16px;
+  letter-spacing: 0.05em;
+  padding: 13px 20px;
+}
+
+/* =====================================================
+   TELAS DE NARRATIVA (ATOS 1 A 4) + SELO DA RAÇA
+   ===================================================== */
+h1 {
+  font-size: 28px;
+  font-weight: normal;
+  letter-spacing: 0.03em;
+  line-height: 1.22;
+  margin: 4px 0 12px;
+  color: #f3eee4;
+}
+.chapter {
+  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ac);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chapter-sigil {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ac);
+}
+.chapter-sigil svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+}
+.chapter::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--ac), transparent);
+  opacity: 0.35;
+}
+.dots {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+.dots i {
+  height: 2px;
+  flex: 1;
+  background: rgba(255,255,255,0.09);
+  transition: background 0.5s ease;
+}
+.dots i.on {
+  background: var(--ac);
+  box-shadow: 0 0 8px var(--ac);
+}
+.box {
+  position: relative;
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-left: 3px solid var(--ac);
+  border-radius: 8px;
+  padding: 22px 24px;
+  margin: 16px 0 22px;
+  box-shadow: 0 16px 36px rgba(0,0,0,0.45);
+}
+.box p { margin: 0 0 14px; }
+.box p:last-child { margin-bottom: 0; }
+.box-seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px 0 12px;
+  opacity: 0.55;
+}
+.box-seal::before, .box-seal::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--ac), transparent);
+}
+.box-seal svg {
+  width: 24px;
+  height: 24px;
+  stroke: var(--ac);
+  fill: none;
+  stroke-width: 1.4;
+}
+.box .echo-line {
+  color: #cfc8ba;
+  font-style: italic;
+  font-size: 15.5px;
+  text-align: center;
+}
+
+button {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: 16px/1.55 "Georgia", serif;
+  color: var(--fg);
+  background: rgba(26, 28, 36, 0.82);
+  border: 1px solid rgba(255,255,255,0.11);
+  border-radius: 8px;
+  padding: 15px 18px;
+  margin: 11px 0;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+button:hover, button:focus-visible {
+  border-color: var(--ac);
+  background: rgba(36, 39, 50, 0.94);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  outline: none;
+}
+.go {
+  text-align: center;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  border-color: rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.03);
+}
+.whisper {
+  text-align: center;
+  color: var(--mut);
+  font-style: italic;
+  font-size: 15.5px;
+  margin: 24px 0 14px;
+  padding: 0 12px;
+}
+
+/* =====================================================
+   MECÂNICA DO ATO 2: ESCURECIMENTO + RACHADURAS KINTSUGI
+   ===================================================== */
+.dark-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.96) 80%, #000 100%);
+  opacity: 0;
+  animation: darkenWorld 7s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes darkenWorld {
+  0% { opacity: 0; }
+  35% { opacity: 0.55; }
+  100% { opacity: 0.98; }
+}
+.crk-btn {
+  position: relative;
+  z-index: 3;
+  animation: btnFracture 7s linear forwards;
+}
+.crk-btn::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--ac), #e8d08c);
+  transform-origin: left center;
+  animation: fuseBurn 7s linear forwards;
+}
+@keyframes fuseBurn {
+  from { transform: scaleX(1); opacity: 0.9; }
+  to { transform: scaleX(0); opacity: 0.1; }
+}
+.crack-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+.crack-svg path {
+  fill: none;
+  stroke: var(--ac);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px var(--ac)) drop-shadow(0 0 1px #fff);
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: drawCrack 7s cubic-bezier(0.3, 0.1, 0.9, 1) forwards;
+}
+.crack-svg path.branch {
+  stroke-width: 1;
+  opacity: 0.85;
+  animation-delay: 1.8s;
+}
+@keyframes drawCrack {
+  0%, 22% { stroke-dashoffset: 420; opacity: 0; }
+  28% { opacity: 1; }
+  85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.35; }
+}
+.crk-text {
+  display: block;
+  position: relative;
+  z-index: 2;
+  animation: textErode 7s linear forwards;
+}
+@keyframes textErode {
+  0%, 45% { opacity: 1; filter: blur(0px); transform: none; }
+  65% { opacity: 0.82; transform: translateX(-1px); }
+  82% { opacity: 0.48; filter: blur(0.6px); transform: translate(2px, 1px); }
+  94% { opacity: 0.2; filter: blur(1.5px); transform: translate(-2px, 2px) skewX(-2deg); }
+  100% { opacity: 0; filter: blur(3px); transform: translateY(6px); }
+}
+@keyframes btnFracture {
+  0%, 48% { transform: none; border-color: rgba(255,255,255,0.14); }
+  52% { transform: translate(-2px, 0); }
+  54% { transform: translate(2px, -1px); }
+  56% { transform: none; }
+  74% { transform: translate(1px, 1px); border-color: var(--ac); }
+  76% { transform: translate(-2px, 1px); }
+  88% { transform: scale(0.985) rotate(-0.4deg); opacity: 0.7; }
+  96% { transform: scale(0.96) translateY(4px) rotate(0.6deg); opacity: 0.25; }
+  100% { transform: scale(0.94) translateY(8px); opacity: 0.05; }
+}
+
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: radial-gradient(circle, #fffdf2 10%, rgba(212,167,44,0.6) 60%, transparent 100%);
+  opacity: 0;
+  animation: divineFlash 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes divineFlash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+.epilogue-btn {
+  max-width: 460px;
+  margin: 22px auto 0;
+  text-align: center;
+  border: 1px solid #d4a72c;
+  background: linear-gradient(135deg, rgba(212,167,44,0.16), rgba(123,143,199,0.16));
+  color: #f7eed6;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 28px rgba(212, 167, 44, 0.25);
+  animation: rise 0.9s ease forwards;
+}
+</style>
+</head>
+<body>
+<div class="ambience" id="amb"></div>
+<div class="celestial-sky" aria-hidden="true">
+  <div class="sun-orb"></div>
+  <div class="moon-orb"></div>
+</div>
+<div class="embers">
+  <span style="left:14%;width:10px;height:10px;animation-duration:11s;animation-delay:0s"></span>
+  <span style="left:32%;width:6px;height:6px;animation-duration:9s;animation-delay:3s"></span>
+  <span style="left:68%;width:12px;height:12px;animation-duration:13s;animation-delay:1.5s"></span>
+  <span style="left:84%;width:7px;height:7px;animation-duration:10s;animation-delay:5s"></span>
+</div>
+<div class="route-watermark" id="wm" aria-hidden="true"></div>
+<main id="app"></main>
+
+<script>
+/* =====================================================
+   1. SÍMBOLOS REFINADOS DAS 6 RAÇAS (SVGs DETALHADOS)
+   ===================================================== */
+var SIGILS = [
+  /* I. Humano: Espada da Guarda atravessando o Halo Partido de Dnirwa e o Amuleto */
+  '<svg viewBox="0 0 100 100"><path d="M24,38 A28,28 0 0,1 76,38" stroke-dasharray="2 3"/><path d="M28,66 A26,26 0 0,0 72,66"/><line x1="50" y1="10" x2="50" y2="90"/><line x1="34" y1="30" x2="66" y2="30"/><circle cx="50" cy="30" r="3"/><circle cx="50" cy="54" r="10"/><circle cx="50" cy="54" r="4"/></svg>',
+  /* II. Anão: Pico da Montanha, Bigorna Ancestral e Folhas-de-Cinza */
+  '<svg viewBox="0 0 100 100"><polygon points="50,12 88,80 12,80"/><polygon points="50,24 76,74 24,74" opacity="0.45"/><path d="M36,44 L64,44 L58,52 L42,52 Z"/><path d="M50,52 C57,57 57,67 50,72 C43,67 43,57 50,52 Z"/><line x1="50" y1="44" x2="50" y2="74"/></svg>',
+  /* III. Orc: Uruk-tala (Três Nós Entrelaçados da Memória Oral e Presa) */
+  '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" stroke-dasharray="3 3" opacity="0.5"/><path d="M50,16 C68,32 68,46 50,50 C32,54 32,68 50,84"/><path d="M50,16 C32,32 32,46 50,50 C68,54 68,68 50,84"/><circle cx="50" cy="28" r="4.5"/><circle cx="50" cy="50" r="6"/><circle cx="50" cy="72" r="4.5"/></svg>',
+  /* IV. Elfo do Sol: Astro Radiante Octogonal e Olho Solar */
+  '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="16"/><circle cx="50" cy="50" r="26" stroke-dasharray="1.5 3.5"/><path d="M36,50 Q50,38 64,50 Q50,62 36,50 Z"/><line x1="50" y1="8" x2="50" y2="22"/><line x1="50" y1="78" x2="50" y2="92"/><line x1="8" y1="50" x2="22" y2="50"/><line x1="78" y1="50" x2="92" y2="50"/><line x1="20" y1="20" x2="31" y2="31"/><line x1="69" y1="69" x2="80" y2="80"/><line x1="80" y1="20" x2="69" y2="31"/><line x1="31" y1="69" x2="20" y2="80"/></svg>',
+  /* V. Elfo da Lua: Crescente Lunar Partido por Lança Diagonal e Estrelas */
+  '<svg viewBox="0 0 100 100"><path d="M62,18 A32,32 0 1,0 62,82 A23,23 0 1,1 62,18 Z"/><line x1="20" y1="80" x2="82" y2="18"/><polygon points="82,18 73,21 79,27"/><circle cx="68" cy="40" r="2"/><circle cx="74" cy="56" r="1.5"/><circle cx="64" cy="64" r="2"/></svg>',
+  /* VI. Tenebriano: Dualismo Luz/Sombra e Raízes Espiraladas da Terra */
+  '<svg viewBox="0 0 100 100"><circle cx="50" cy="46" r="26"/><path d="M50,20 A13,13 0 0,1 50,46 A13,13 0 0,0 50,72"/><circle cx="50" cy="33" r="2.8"/><circle cx="50" cy="59" r="2.8"/><path d="M50,72 C50,82 36,84 32,90"/><path d="M50,72 C50,82 64,84 68,90"/><line x1="50" y1="72" x2="50" y2="92"/></svg>'
+];
+
+/* =====================================================
+   2. MOTOR DE SONORIZAÇÃO AMBIENTE (WEB AUDIO API)
+   ===================================================== */
+var SFX = (function(){
+  var ctx = null, rainGain = null, on = false, timer = null;
+
+  function init(){
+    if(ctx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    ctx = new AC();
+
+    /* Gerador de Ruído Rosa Contínuo (Chuva) */
+    var bufSize = 2 * ctx.sampleRate;
+    var noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    var out = noiseBuf.getChannelData(0);
+    var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(var i=0; i<bufSize; i++){
+      var w = Math.random()*2 - 1;
+      b0 = 0.99886*b0 + w*0.0555179;
+      b1 = 0.99332*b1 + w*0.0750759;
+      b2 = 0.96900*b2 + w*0.1538520;
+      b3 = 0.86650*b3 + w*0.3104856;
+      b4 = 0.55000*b4 + w*0.5329522;
+      b5 = -0.7616*b5 - w*0.0168980;
+      out[i] = (b0+b1+b2+b3+b4+b5+b6 + w*0.5362) * 0.04;
+      b6 = w*0.115926;
+    }
+
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+
+    var filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 950;
+    filter.Q.value = 0.65;
+
+    rainGain = ctx.createGain();
+    rainGain.gain.value = 0.0001;
+
+    src.connect(filter);
+    filter.connect(rainGain);
+    rainGain.connect(ctx.destination);
+    src.start();
+  }
+
+  function setState(state){
+    if(!ctx || !rainGain) return;
+    if(ctx.state === "suspended") ctx.resume();
+    var target = !on ? 0.0001 : (state === "silence" ? 0.0001 : (state === "sky" ? 0.06 : 0.24));
+    rainGain.gain.setTargetAtTime(target, ctx.currentTime, 0.6);
+  }
+
+  function toggle(currentState){
+    init();
+    on = !on;
+    setState(currentState);
+    return on;
+  }
+
+  function autoStart(currentState){
+    if(on || ctx) return;
+    init();
+    on = true;
+    setState(currentState);
+  }
+
+  /* Passo abafado na lama / virar de página */
+  function step(){
+    if(!on || !ctx) return;
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(92, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(36, ctx.currentTime + 0.14);
+    g.gain.setValueAtTime(0.08, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.16);
+  }
+
+  /* Estalos de porcelana rachando no Ato 2 */
+  function startCracks(){
+    stopCracks();
+    if(!on || !ctx) return;
+    var delays = [1800, 3200, 4600, 5800];
+    timer = delays.map(function(ms, idx){
+      return setTimeout(function(){
+        if(!on || !ctx) return;
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(1400 - idx*180, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.07);
+        g.gain.setValueAtTime(0.045, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.09);
+      }, ms);
+    });
+  }
+
+  function stopCracks(){
+    if(timer){ timer.forEach(clearTimeout); timer = null; }
+  }
+
+  /* Clarão Divino no Ato 3 */
+  function flash(){
+    if(!on || !ctx) return;
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(220, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 1.8);
+    g.gain.setValueAtTime(0.16, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.9);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 2.0);
+  }
+
+  return {
+    toggle: toggle,
+    autoStart: autoStart,
+    setState: setState,
+    step: step,
+    startCracks: startCracks,
+    stopCracks: stopCracks,
+    flash: flash,
+    isOn: function(){ return on; }
+  };
+})();
+
+/* =====================================================
+   3. DADOS DAS 6 RAÇAS + TEXTOS REVISADOS (SINCRONIZADOS)
+   ===================================================== */
+var R=[
+{k:"HUM",num:"I",n:"Humano",role:"Recruta de Infantaria",q:"Quem lutou",c:"#c0583e",
+cardDesc:"Criação mais recente de Dnirwa. Vidas breves, de onde nasce a pressa em provar valor diante dos altares e o medo constante de morrer em pecado.",
+traits:[
+  ["Temperamento", "Urgente, devoto ou assombrado pela culpa"],
+  ["O Sagrado", "Busca sinais de Dnirwa no ferro e nas preces"],
+  ["O que carrega", "Um amuleto simples e o peso do que matou"]
+],
+a:["Na igreja da minha aldeia, o padre dizia que o ferro abençoado não falha na mão de quem reza. Ele nunca veio até as planícies livres. Aqui o aço orc corta do mesmo jeito quem sabe as orações e quem não sabe.",
+"O anão puxa a linha na pele aberta do meu ombro sem dizer uma palavra. Cheira a folha-de-cinza esmagada e barro molhado. Lá fora, os clarins estão chamando de novo."],
+o:[["Morder o amuleto de barro. “Amarra logo isso. Ainda dá tempo de voltar.”","Amuleto apertado","O anão dá o nó seco e corta o fio com os dentes. A dor arde no ombro, mas eu já estava com a mão no cabo da espada antes mesmo de levantar."],
+["Olhar o sangue nas mãos do anão. “Se ela está mesmo nesse campo... por que deixa tanta gente sangrar assim?”","Pergunta sem resposta","O anão não levanta os olhos. Apenas limpa a agulha no avental e aponta a abertura da tenda com o queixo."]]},
+
+{k:"ANA",num:"II",n:"Anão",role:"Curandeiro de Retaguarda",q:"Quem sustentou",c:"#b8893a",
+cardDesc:"Filhos da pedra e da forja, criados por Dnirwa. Conhecem o peso do minério e o efeito de cada raiz que brota na encosta das montanhas.",
+traits:[
+  ["Temperamento", "Prático, resiliente e avesso a discursos"],
+  ["O Sagrado", "Mede o mundo pelo que as mãos sustentam no chão"],
+  ["O que carrega", "Ervas secas, agulha e a conta de quem não salvou"]
+],
+a:["Na montanha, a gente aprende que o ferro serve para abrir e a raiz serve para fechar, cada coisa na sua hora. Aqui embaixo, neste barro sem fim, só me trazem carne aberta para eu remendar rápido o bastante para voltar à lâmina.",
+"Este recruta humano mal tem barba no rosto e já está com o ombro rasgado até o osso. O pote de folha-de-cinza está quase no fundo, e tem gente gemendo na chuva esperando a vez."],
+o:[["Usar metade da erva anestésica. “Segura o grito, garoto. Você ainda precisa levantar um escudo hoje.”","Erva racionada","Meus dedos não tremeram no ponto. Ele saiu andando firme para a chuva, e ainda sobrou folha no fundo do pote para o próximo."],
+["Gastar o resto da erva para tirar a dor dele. “Respira devagar. Ninguém precisa sentir isso tudo de uma vez.”","Pote quase vazio","O garoto soltou o ar e fechou os olhos por um segundo antes de sair. Olhei para o fundo seco do pote e limpei a mesa para o próximo ferido."]]},
+
+{k:"ORC",num:"III",n:"Orc",role:"Contador de Histórias",q:"Quem guarda a memória",c:"#5f8f4e",
+cardDesc:"Nascidos da terra e da fúria protetora de Kairus. Não gravam nada em pedra ou papel; os nomes e tratados de cada clã vivem apenas na voz e nas uruk-talas.",
+traits:[
+  ["Temperamento", "Visceral, leal ao clã e guiado pela memória oral"],
+  ["O Sagrado", "Vê Kairus como pai protetor da terra original"],
+  ["O que carrega", "A uruk-tala com os nós dos nomes do seu povo"]
+],
+a:["Em nossas muralhas ninguém risca pedra nem guarda pergaminho. Quando um guerreiro cai, o nome dele só continua existindo se alguém lembrar de dizer em voz alta junto ao fogo.",
+"Lá embaixo, meu irmão mais novo ajusta o machado antes de descer o barranco para a água turva. Ele olha para trás uma última vez, esperando que eu diga alguma coisa antes da correnteza."],
+o:[["Bater no peito dele com o punho fechado. “Derruba eles. Hoje à noite eu canto o teu nome junto ao fogo.”","Promessa junto ao fogo","Ele bateu o machado no escudo, riu curto e desceu o barranco correndo para dentro da água. Segurei a uruk-tala e fui pela margem."],
+["Tocar a testa dele com a palma aberta. “Não procura glória nesse rio. Só volta inteiro para o acampamento.”","Despedida curta","Ele assentiu uma vez, sem falar nada, e desceu para a água barrenta. Apertei o nó com o nome dele entre os dedos e acompanhei pela margem."]]},
+
+{k:"SOL",num:"IV",n:"Elfo do Sol",role:"Porta-Estandarte",q:"Quem nunca precisou duvidar",c:"#d4a72c",
+cardDesc:"Linhagem élfica que permaneceu ao lado de Dnirwa quando o cisma começou. Criados nos templos altos, acostumados a ver o próprio nome escrito como garantia de mando.",
+traits:[
+  ["Temperamento", "Altivo, disciplinado e moldado pela hierarquia"],
+  ["O Sagrado", "Enxerga o Sol como prova natural de seu lugar"],
+  ["O que carrega", "O estandarte dos templos e a dúvida recém-aberta"]
+],
+a:["Nos registros do templo onde cresci, o nome da minha família ocupa três páginas inteiras. Quando os outros escolheram Kairus no passado, os meus ficaram. A gente cresce ouvindo isso até acreditar que o barro não suja a nossa bota.",
+"Mas a linha na base da colina está rachando. Logo abaixo da minha guarda, atolado até o tornozelo, está o pelotão dos marcados — gente do nosso próprio sangue, filha de quem escolheu o lado errado há gerações."],
+o:[["Manter o queixo erguido. “Eles carregam a mancha dos pais. Se segurarem a encosta hoje, pagam metade da dívida.”","Queixo erguido","A ordem dos templos existe para ser cumprida, mesmo na lama. Firmei o mastro dourado no chão e não olhei mais para baixo."],
+["Olhar para as mãos trêmulas deles na chuva. “Estão sangrando por um templo que nem deixa eles entrarem.”","Bainha suja de barro","O vento jogou lama fria na barra da minha capa. Pela primeira vez desde que deixei a cidade, fiquei calado sem saber o que responder a mim mesmo."]]},
+
+{k:"LUA",num:"V",n:"Elfo da Lua",role:"Lanceiro de Linha",q:"Quem nasceu do lado errado",c:"#7b8fc7",
+cardDesc:"Descendentes dos elfos que seguiram Kairus no passado. Proibidos de entrar nos templos e tratados com desconfiança nos mercados, marcham na frente para provar lealdade.",
+traits:[
+  ["Temperamento", "Desconfiado, resistente e solidário aos seus"],
+  ["O Sagrado", "Sobrevive sob a Lua que os templos usam como estigma"],
+  ["O que carrega", "A memória da exclusão e a urgência de proteger os seus"]
+],
+a:["Nos mercados da cidade, o comerciante conta as moedas duas vezes quando vê o meu rosto. Nos templos, a porta fecha antes de eu subir o último degrau. Tudo por causa de uma escolha que meus avós fizeram antes de eu nascer.",
+"Agora, na chuva das planícies, os oficiais dourados ficaram no alto da colina com os estandartes limpos e mandaram o nosso pelotão descer para segurar a primeira onda no barro."],
+o:[["Apertar o cabo da lança até a palma arder. “Se a gente não recuar hoje, amanhã ninguém vai ter coragem de fechar aquela porta.”","Palma ferida na lança","Engoli a água da chuva e firmei o pé no barro. Ainda quero acreditar que basta aguardar o fim da guerra para tudo mudar."],
+["Olhar para a companheira de fila ao meu lado. “Esquece o topo da colina. Só cuida para a gente sair vivo daqui.”","Costas viradas ao topo","Lá em cima, nenhum oficial sequer virou o rosto na nossa direção. Ajeitei o escudo e parei de olhar para o alto."]]},
+
+{k:"TEN",num:"VI",n:"Tenebriano",role:"Druida Eremita",q:"Quem sentiu o mundo mudar",c:"#8a5fb0",
+cardDesc:"Guardiões das sombras moldados por Kairus. Evitados pelos outros povos pela aparência severa, vivem isolados escutando o ritmo lento das raízes e dos rios.",
+traits:[
+  ["Temperamento", "Contemplativo, silencioso e avesso a multidões"],
+  ["O Sagrado", "Vê luz e sombra como metades do mesmo equilíbrio"],
+  ["O que carrega", "A escuta da terra e o isolamento das bordas"]
+],
+a:["Quem vem das cidades olha para os nossos chifres e dá meia-volta na estrada. Melhor assim. O barulho que eles fazem quando se juntam espanta os bichos e deixa a água turva.",
+"Mas hoje ninguém atravessou o vale e, mesmo assim, os pássaros calaram antes do meio-dia. Sob os meus joelhos, o riacho está batendo contra as pedras com um tremor seco que não vem da chuva."],
+o:[["Fechar os olhos e afastar o pensamento. “O que acontece além das montanhas não pertence a este vale.”","Olhos fechados","Respirei fundo e busquei a quietude de sempre, mas a pedra fria sob minhas pernas continuou vibrando como madeira prestes a rachar."],
+["Afundar as mãos na água fria e tocar as raízes da margem. “Alguma coisa está ferindo a terra rio abaixo.”","Mãos nas raízes","Deixei o frio da correnteza subir pelos braços até sentir um gosto metálico e pesado vindo de muito longe."]]}
+];
+
+/* ATO 2 */
+var R2=[
+{c:"Os pontos no ombro repuxam a cada passo dentro da água. Na correnteza turva, um guerreiro orc tenta arrancar a perna de baixo de um cavalo morto. O machado dele caiu fora de alcance, mas os olhos encontram os meus — arregalados, olhando para o irmão que grita lá em cima no barranco.",
+s:"O irmão dele corre pela margem. A mão do orc caído escorrega até a faca presa na bota. Só resta um fôlego.",
+o:[["Cravar a espada no peito dele antes que alcance a faca.","Lâmina suja de fé"],["Baixar a guarda e estender a mão livre para puxá-lo.","Mão cortada"],[null,"Travado no escuro"]],
+e:["O ferro entrou rápido. O corpo dele afundou na água barrenta enquanto o grito na margem cortava o barulho da chuva.","Ele não entendeu o gesto — puxou a faca no susto e rasgou minha palma. Reagi por puro reflexo e acabei matando do mesmo jeito, só que sangrando pelos dois lados.","O escuro fechou minha cabeça e minhas pernas travaram na água. Quando senti a lâmina dele cortar meu braço, golpeei às cegas até ele parar de se mexer."]},
+
+{c:"Mais um garoto costurado volta para a tempestade lá fora, igual a dezenas desde que a chuva começou. O vento rasga a lona da tenda e jogam mais dois feridos no chão: um oficial da vanguarda gritando por ataduras e um batedor orc quase menino, sangrando quieto num canto.",
+s:"Só sobrou um punhado de folha-de-cinza no pote. Duas feridas abertas e a lanterna apagando.",
+o:[["Enfaixar o oficial para que volte à linha de frente.","Oficial enfaixado"],["Estancar o peito do jovem orc antes que apague.","Inimigo salvo"],[null,"Pote quebrado"]],
+e:["Amarrei as ataduras rápido. O oficial saiu sem olhar para trás. Quando me virei para o canto da tenda, o orc já não respirava.","O oficial me xingou até perder os sentidos pela perda de sangue, mas o peito do garoto orc continuou subindo e descendo sob a minha mão.","Fiquei parado no escuro olhando de um para o outro, sem saber qual mão mover primeiro — e quando me abaixei, nenhum dos dois respondia mais."]},
+
+{c:"Meus pés escorregam no barro do barranco. Lá embaixo na água, a perna do meu irmão ficou presa. Um soldado humano, jovem, levanta a espada bem acima dele.",
+s:"A lâmina desce. A água fica vermelha. O barranco está molhado entre nós dois.",
+o:[["Gravar o rosto daquele humano na memória.","Rosto gravado"],["Descer correndo para puxar o corpo do meu irmão da água.","Corpo nos braços"],[null,"Correnteza vazia"]],
+e:["Não pisquei. Guardei cada traço daquele rosto pálido na memória para nunca mais esquecer.","Me joguei na água fria sem olhar quem estava em volta e puxei meu irmão pelos ombros antes que a correnteza o levasse.","A chuva e o escuro travaram minhas pernas no alto do barranco. Quando consegui descer, a água já tinha levado o corpo dele para longe."]},
+
+{c:"A linha na base da colina rompeu. Guerreiros de Kairus sobem o barro como uma enxurrada. Se passarem, chegam direto na guarda dourada. Só o pelotão dos marcados está entre eles e nós.",
+s:"Os soldados ao meu lado esperam minha voz. As lanças inimigas já estão na metade da encosta.",
+o:[["Ordenar que os marcados tranquem a passagem sem recuar.","Ordem de sacrifício"],["Descer a encosta e fechar a linha junto com eles.","Armadura rasgada"],[null,"Comando mudo"]],
+e:["Gritei a ordem e recuei com o estandarte para o alto. Lá embaixo, o pelotão fechou os escudos sabendo que ninguém viria buscá-los.","Desci para o barro ao lado deles. Uma ponta de lança rasgou minha armadura dourada logo no primeiro choque — e o sangue escorreu quente igual ao de qualquer um.","Abri a boca para dar a ordem, mas o escuro engoliu a voz. Sem comando, cada um correu para um lado e a linha se desfez na lama."]},
+
+{c:"A primeira onda quebra nossas lanças. Lá do alto da colina, a guarda dourada começa a recuar com o estandarte, deixando a gente trancando o passo sozinho. Ao meu lado, minha companheira cai gritando com a perna aberta.",
+s:"O ferro inimigo está em cima de nós. Lá de cima gritam para segurarmos; aqui embaixo ela sangra no barro.",
+o:[["Fechar a fila e segurar a posição como mandaram.","Fila fechada"],["Largar a formação, puxar ela pelo braço e correr para a mata.","Companheira salva"],[null,"Atropelado na lama"]],
+e:["Fechei o espaço vazio na linha e deixei ela para trás. Seguramos a encosta por mais alguns minutos, sem ninguém lá em cima para ver.","Soltei a lança, agarrei ela pelo colarinho e arrastei para dentro das árvores enquanto gritavam ‘traidores!’ das costas da colina.","Hesitei olhando para o alto e para o chão ao mesmo tempo. A maré de ferro passou por cima da gente no escuro e me jogou contra as raízes."]},
+
+{c:"Um tranco seco sobe pelas raízes da árvore e atravessa minhas mãos. Da casca escura escorre uma seiva grossa, e na água do riacho sinto o gosto distante de ferro e barro vindo das planícies.",
+s:"A dor das árvores e da água invade meus braços enquanto a penumbra fecha ao redor.",
+o:[["Recolher as mãos e fechar a mente para o barulho de fora.","Mente trancada"],["Segurar as raízes mais fundo para ouvir o que está acontecendo.","Seiva nos braços"],[null,"Sombra habitada"]],
+e:["Tirei as mãos da água e respirei devagar, tentando erguer uma parede entre o vale e o resto do mundo.","Aguentei o arrepio frio subindo pelos ombros, sentindo o peso de milhares de passos rasgando a terra longe dali.","Não puxei as mãos nem forcei nada — apenas fiquei quieto no escuro até ouvir, lá no fundo, um batimento imenso falhar."]}
+];
+
+/* ATO 3 */
+var R3=[
+{a:["Eu disse a mim mesmo que foi preciso. Mas o corpo dele afundou na água e o nome de Dnirwa não saiu da minha boca.","Não foi por reza nenhuma. Foi só medo de morrer — e agora a lâmina está pingando vermelho na minha mão.","Minha respiração ainda falha pelo susto no escuro. Olho para a espada suja e sinto o estômago revirar."],
+b:"De repente, o barulho do ferro para no meio do ar. Lá no centro da planície, um clarão branco racha o céu como louça quebrando — e uma sombra pesada engole tudo logo em seguida. A chuva perde a força.",
+c:"Fecho os olhos para rezar, como sempre fiz, mas não sinto nada do outro lado. Um aperto estranho atravessa o peito e me faz dobrar os joelhos na água fria.",
+g:[["Limpar a espada na barra da túnica e segurar o amuleto.","Espada limpa","Passei o pano molhado na lâmina devagar, tentando tirar o vermelho antes de guardar na bainha."],
+["Soltar a espada na água e apertar a mão sobre os pontos do ombro.","Espada largada","Deixei a espada afundar no barro do rio. Só a dor da costura no ombro parecia real."]]},
+
+{a:["O oficial já voltou para o barro com as minhas últimas ataduras, e o orc esfriou no canto da lona.","O oficial apagou de vez na lama enquanto o peito do jovem orc continua subindo e descendo sob meus dedos.","O pote quebrado no chão mostra tudo o que fiz: travei no escuro e não salvei nenhum dos dois."],
+b:"O chão sob minhas botas dá um solavanco surdo, como se uma galeria funda tivesse desabado longe dali. Lá fora, o barulho das espadas cala de uma vez só.",
+c:"Minhas mãos param no ar. Acabaram as folhas, acabaram as linhas, e um silêncio pesado entra pela lona rasgada da tenda.",
+g:[["Guardar a agulha e o ferro de volta na bolsa de couro.","Ferramentas guardadas","Limpei a agulha no avental e guardei na bolsa. Amanhã ainda vai ter gente precisando de ponto."],
+["Lavar as mãos na água da chuva acumulada na lona.","Mãos lavadas","Esfreguei as mãos na água gelada até a pele ficar vermelha, tentando tirar o cheiro de ferro."]]},
+
+{a:["Continuo parado no barranco com o rosto daquele humano gravado na cabeça.","A água gelada bate na minha cintura enquanto seguro o corpo pesado do meu irmão contra o peito.","Olho para o rio vazio onde ele afundou enquanto eu travava no escuro."],
+b:"A neblina abre por um segundo lá na frente: Kairus acerta o golpe final em Dnirwa — e logo em seguida cai de joelhos na lama, segurando a irmã nos braços enquanto chora.",
+c:"Um peso mudo varre a margem. Os guerreiros ao redor baixam os machados sem entender por que o próprio criador está chorando sobre o inimigo.",
+g:[["Dar um nó duro e apertado na uruk-tala.","Nó apertado","Puxei o couro até marcar os dedos, travando aquele dia na uruk-tala."],
+["Desatar um nó gasto da ponta da uruk-tala.","Nó desfeito","Soltei um dos nós antigos da ponta — as velhas histórias já não dão conta disso."]]},
+
+{a:["Ouço os últimos gritos lá embaixo na encosta enquanto a guarda dourada recua inteira para o topo.","Pressiono o rasgo na minha armadura dourada, cercado pelos corpos de quem eu olhava de cima até ontem.","O estandarte está caído no barro aos meus pés, sem ninguém para levantar."],
+b:"Um tranco seco bate no meio do peito. Aquele calor suave no fundo da mente — a presença de Dnirwa que a gente sentia desde criança — some num estalo.",
+c:"O silêncio desce pesado sobre a colina. Olho para os outros oficiais ao redor: sem aquela voz dizendo quem somos, só sobrou gente assustada coberta de ouro e lama.",
+g:[["Erguer o estandarte do barro e fincar de novo na colina.","Estandarte erguido","Cravei o mastro dourado na terra molhada com as duas mãos."],
+["Soltar o broche dourado da capa e deixar cair na lama.","Broche na lama","Arranquei o selo do templo do peito e deixei afundar no barro."]]},
+
+{a:["Restamos poucos de pé na lama da encosta, e ninguém lá de cima desceu para olhar os nossos mortos.","Encosto minha companheira ferida nas raízes da borda da mata, longe da colina.","Levanto o rosto do barro entre as árvores, sozinho e sem fôlego."],
+b:"A lâmina que vinha na minha direção para no meio do golpe. Lá longe, a terra solta um gemido fundo quando os dois caem juntos na chuva.",
+c:"Por um segundo, ninguém se mexe. O guerreiro orc à minha frente abaixa o braço; o oficial dourado lá no alto cai de joelhos.",
+g:[["Olhar para o topo da colina esperando algum sinal.","Olhar para o alto","Fitei as silhuetas douradas lá em cima, esperando que alguém olhasse de volta."],
+["Rasgar a barra da túnica para amarrar o ferimento perto de mim.","Túnica rasgada","Rasguei o pano sujo da minha roupa para estancar o sangue no barro."]]},
+
+{a:["Mesmo recolhendo as mãos, o chão frio sob os joelhos continua pesado demais.","Meus braços ardem com o frio da seiva e o gosto de ferro que subiu pelo riacho.","Fiquei quieto no escuro até a agitação da água baixar por completo."],
+b:"De repente, as folhas param de tremer. O riacho perde a correnteza por um instante, como se o ar inteiro tivesse sido puxado para longe.",
+c:"Na água parada aos meus pés, dois reflexos fracos — um dourado, outro prateado — começam a aparecer antes mesmo de eu levantar a cabeça.",
+g:[["Recuar um passo para a sombra mais fechada das árvores.","Sob as árvores","Voltei para debaixo dos galhos antigos antes que a luz mudasse."],
+["Continuar de pé dentro da água rasa do riacho.","Pés no riacho","Fiquei imóvel na água fria sentindo a correnteza voltar devagar."]]}
+];
+
+/* ATO 4 */
+var R4=[
+[["As nuvens abrem sobre o rio. A claridade cinzenta some e uma esfera dourada sobe devagar no céu. Ao meu redor, os homens caem de joelhos murmurando o nome de Dnirwa.","Na volta para a aldeia, vou sentir o braço travar toda vez que a chuva voltar e acender uma vela todo domingo na igreja pequena. Vou repetir a mesma história que o padre conta — porque, se aquela luz lá em cima não abençoou o que eu fiz no rio, eu não sei como dormir à noite."],
+["Uma esfera dourada sobe de um lado do céu e um disco pálido aparece do outro. Os outros comemoram um milagre, mas a água continua gelada nos meus joelhos.","Quando voltar para a lavoura, não vou falar da guerra na taverna nem pendurar a espada na parede. O corpo do orc já sumiu na correnteza, mas a costura no meu ombro vai doer toda vez que o tempo virar."],
+"Outra mão costurou seu ombro. Outros olhos viram sua lâmina descer."],
+
+[["Saio da tenda e vejo duas luzes novas dividindo o céu. Dizem que são os deuses. Que fiquem lá em cima.","Lá longe, espalhados pela margem do rio e pela planície, dezenas de soldados que minhas mãos remendaram ainda estão de pé. Amanhã arrumo as ferramentas na bolsa, pego a estrada de volta para a oficina na montanha e ponho mais folha-de-cinza para secar no telhado."],
+["O Sol e a Lua sobem limpos no alto, iluminando a lama e as lonas rasgadas do acampamento.","Volto para as galerias de pedra sem falar muito no caminho. Cada ponto que dei nas tendas deixou mais um homem de pé para matar lá fora; cada ferida que não fechei ficou para trás no barro. Na oficina, vou guardar a agulha na gaveta do fundo."],
+"Para onde foram todos os que suas mãos devolveram à chuva?"],
+
+[["Onde a sombra de Kairus tombou, sobe agora um disco pálido que encara o Sol dourado do outro lado do céu. Os poucos que sobraram do clã olham para mim esperando uma palavra.","Se eu disser que nosso criador chorou ao matar a irmã, o sangue do meu irmão neste rio vai parecer desperdício. Esta noite, junto ao fogo, vou engolir o que vi e cantar que a Lua subiu para vigiar a nossa dívida."],
+["A primeira Lua sobe quieta, fria como o rosto do meu irmão na água. Do outro lado do rio, aquele soldado humano de ombro costurado olha para o céu com o mesmo cansaço.","Quando chegarmos às muralhas, vou sentar no chão perto da fogueira e contar apenas o que aconteceu: que até os deuses choraram no fim, e que ninguém saiu inteiro das planícies."],
+"Quem era o humano que empunhava a espada dentro do rio?"],
+
+[["A voz na mente sumiu, mas a luz dela virou uma esfera de fogo dourado bem acima da colina. Do outro lado, uma Lua fria clareia a mata onde estão os marcados.","Se a gente deixar escapar que o templo ficou mudo, amanhã ninguém mais obedece. Na volta para a cidade, vou erguer o estandarte e repetir o que os sacerdotes esperam: que o Sol é nosso, e que quem nasce sob a Lua já nasce marcado."],
+["Levanto o rosto sujo de barro e vejo o Sol nascer. A luz dele bate na minha armadura dourada e na lama dos renegados lá embaixo exatamente do mesmo jeito.","Na volta para a cidade, vou ficar nos fundos do templo durante as cerimônias, calado, olhando os sacerdotes apontarem para um astro que não responde mais a ninguém."],
+"Como a sua ordem foi ouvida por quem sangrava na base da colina?"],
+
+[["Olho para cima e vejo aquela Lua pálida parada bem acima da borda da mata. No alto da colina, os oficiais dourados já apontam para nós com o mesmo nojo de sempre.","Amanhã volto para as ruas estreitas da parte baixa, carregando lenha e desviando o olhar na feira — só que agora cada criança nossa que nascer à noite já vai ganhar um motivo novo para ter a porta do templo fechada."],
+["A luz prateada da Lua lava o barro do nosso rosto na beira das árvores. Lá no alto da colina, os oficiais já levantam os estandartes para o Sol.","A gente junta os feridos, pega a trilha de volta para as aldeias da borda da floresta e segue a vida longe dos mercados deles, sob uma Lua que ocupa metade do céu."],
+"Quem estava no topo da colina quando a ordem desceu? E quem ouviu a raiz sangrar?"],
+
+[["Subo até a pedra mais alta do vale. Onde antes havia só penumbra calma, agora queimam uma bola dourada e um disco de prata de lados opostos.","Não sei o que aconteceu além das montanhas, mas sei que o barulho lá fora só vai aumentar. Desço de volta para a cabana entre as raízes, acendo o fogo baixo e volto a cuidar das árvores."],
+["Olho para o céu dividido e depois para o reflexo duplo na água do riacho. O dia e a noite ganharam forma própria.","Não vou descer até as cidades, mas quando algum viajante perdido cruzar a borda da mata fugindo do escuro, vou dividir a água do pote e deixar ele descansar perto do fogo até o medo passar."],
+"Que sangue foi aquele que fez tremer o riacho e as raízes do seu vale?"]
+];
+
+function AB(x){
+  var s0=(S.p==0)+(S.q==0)+(S.g==0);
+  var s1=(S.p==1)+(S.q>0?(x.k=="TEN"&&S.q==2?2:1):0)+(S.g==1?1:0);
+  return x.k=="TEN"?s0>s1:s0>=s1;
+}
+
+var app=document.getElementById("app"), amb=document.getElementById("amb"), wm=document.getElementById("wm");
+var Done={};
+try { Done = JSON.parse(localStorage.getItem("kaos_done") || "{}"); } catch(e){}
+var S={view: Object.keys(Done).length > 0 ? "hub" : "prologue"}, T, Sel=0;
+
+function saveDone(){
+  try { localStorage.setItem("kaos_done", JSON.stringify(Done)); } catch(e){}
+}
+
+function fanPos(idx, activeIdx, total){
+  var diff = (idx - activeIdx + total) % total;
+  if(diff === 0) return 0;
+  if(diff === 1) return 1;
+  if(diff === 2) return 2;
+  if(diff === total - 1) return -1;
+  if(diff === total - 2) return -2;
+  return 3;
+}
+
+function crackSVG(idx){
+  return idx===0
+    ? '<svg class="crack-svg" viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M190,0 L175,22 L205,38 L168,54 L182,70"/><path class="branch" d="M175,22 L120,34 L85,28 M205,38 L265,48 L310,65"/></svg>'
+    : '<svg class="crack-svg" viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M230,70 L215,44 L245,26 L210,12 L222,0"/><path class="branch" d="M215,44 L145,52 L95,38 M245,26 L305,18 L345,30"/></svg>';
+}
+
+function getStateName(){
+  if(S.view === "prologue" || S.view === "hub") return "rain";
+  if(S.view === "epilogue") return "sky";
+  return S.st>=7&&S.st<=10 ? "silence" : (S.st>=11 ? "sky" : "rain");
+}
+
+function go(view, r, st, p, q, g){
+  clearTimeout(T);
+  SFX.stopCracks();
+  S={view:view, r:r, st:st, p:p, q:q, g:g};
+  var stName = getStateName();
+  SFX.setState(stName);
+  if(view === "play" && st === 8) SFX.flash();
+  else SFX.step();
+  draw();
+  if(view === "play" && st === 5){
+    SFX.startCracks();
+    T=setTimeout(function(){ go("play", r, 6, p, 2); }, 7000);
+  }
+  window.scrollTo(0,0);
+}
+
+function getTraces(x){
+  var list=[];
+  if(S.p!=null) list.push(x.o[S.p][1]);
+  if(S.q!=null) list.push(R2[S.r].o[S.q][1]);
+  if(S.g!=null) list.push(R3[S.r].g[S.g][1]);
+  return list;
+}
+
+function audioBtnHTML(){
+  var on = SFX.isOn();
+  return '<button class="audio-btn'+(on?' on':'')+'" data-audio="1" title="Alternar som ambiente">'+(on?'Som: Ligado':'Som: Mudo')+'</button>';
+}
+
+function slideDeck(){
+  var cur = R[Sel];
+  amb.style.setProperty("--ac-glow", cur.c+"2b");
+  wm.style.color = cur.c;
+  wm.innerHTML = SIGILS[Sel];
+  var hub = document.getElementById("hub-screen");
+  if(hub) hub.style.setProperty("--ac", cur.c);
+  var cards = app.querySelectorAll(".t-card");
+  cards.forEach(function(card, i){
+    card.setAttribute("data-pos", fanPos(i, Sel, R.length));
+  });
+  var lore = document.getElementById("inquisition-lore");
+  if(lore){
+    var traitsHtml = cur.traits.map(function(tr){
+      return '<div class="trait-box"><span>'+tr[0]+'</span><b>'+tr[1]+'</b></div>';
+    }).join('');
+    lore.innerHTML =
+      '<h2 class="inquisition-title">'+cur.n+'</h2>'
+      +'<p class="inquisition-desc">'+cur.cardDesc+'</p>'
+      +'<div class="rpg-traits">'+traitsHtml+'</div>'
+      +'<button class="confirm-btn" data-r="'+Sel+'">Despertar neste corpo ▸</button>';
+  }
+}
+
+function draw(){
+  var h="", count=Object.keys(Done).length, stName=getStateName();
+  document.body.setAttribute("data-state", stName);
+
+  /* TELA 0: PRÓLOGO DE AMBIENTAÇÃO RPG */
+  if(S.view === "prologue"){
+    amb.style.setProperty("--ac-glow", "rgba(212,167,44,0.16)");
+    wm.style.color = "#d4a72c";
+    wm.innerHTML = SIGILS[3];
+    h='<div class="screen prologue-wrap">';
+    h+='<div class="topbar"><span class="crumb">Prólogo · Universo de KAOS</span>'+audioBtnHTML()+'</div>';
+    h+='<div class="prologue-kicker">A Batalha das Mil Lágrimas</div>';
+    h+='<h1 class="prologue-title">KAOS: A Jornada dos Não Heróis</h1>';
+    h+='<p class="prologue-sub">Antes de criar quem você será neste mundo, sinta o peso de quem sobreviveu ao dia em que o céu partiu.</p>';
+    h+='<div class="box" style="--ac:#d4a72c">';
+    h+='<p>Kairus e Dnirwa marcharam com seus exércitos para as planícies livres sob uma chuva que parecia não ter fim. As canções dos templos contam como os dois criadores caíram em combate e deram origem ao Sol e à Lua.</p>';
+    h+='<p>Mas ninguém estava no alto para assistir à guerra inteira. Lá embaixo, no barro e nas tendas de retaguarda, cada povo enxergou apenas o pedaço que cabia nos próprios olhos.</p>';
+    h+='</div>';
+    h+='<div class="prologue-grid">';
+    h+='<div class="p-pillar"><h3>O Olhar de Cada Povo</h3><p>Cada vida revela como um povo encara a fé, a hierarquia, a perda e o preconceito — base para você interpretar seu personagem no RPG.</p></div>';
+    h+='<div class="p-pillar"><h3>Nenhum Olhar Basta</h3><p>Atravessar uma rota mostra apenas um fragmento da tempestade. É somando vidas diferentes que o mundo de KAOS se revela.</p></div>';
+    h+='</div>';
+    h+='<button class="prologue-cta" data-hub="1">Entrar na chuva · Escolher uma vida ▸</button>';
+    h+='</div>';
+  }
+
+  /* TELA DE SELEÇÃO DE RAÇAS (LEQUE DE TARÔ + FICHA RPG) */
+  else if(S.view === "hub"){
+    var cur = R[Sel];
+    amb.style.setProperty("--ac-glow", cur.c+"2b");
+    wm.style.color = cur.c;
+    wm.innerHTML = SIGILS[Sel];
+    h='<div class="screen" id="hub-screen" style="--ac:'+cur.c+'">';
+    h+='<div class="topbar"><div class="crumb">Prólogo ▸ <b>Selecione uma Vida</b></div><div class="top-actions">';
+    h+='<button class="abort" data-prologue="1">Prólogo</button>';
+    if(count>0) h+='<button class="abort" data-reset="1">Reiniciar ↺</button>';
+    h+=audioBtnHTML()+'</div></div>';
+
+    h+='<div class="fan-stage">';
+    h+='<button class="fan-arrow prev" data-step="-1" aria-label="Anterior">‹</button>';
+    R.forEach(function(x,i){
+      var pos = fanPos(i, Sel, R.length);
+      h+='<div class="t-card" data-pos="'+pos+'" data-sel="'+i+'" style="--ac:'+x.c+'">'
+        +'<span class="t-num">'+x.num+'</span>'
+        +'<div class="t-sigil">'+SIGILS[i]+'</div>'
+        +'<div class="t-foot"><span class="t-role">'+x.role+'</span>'
+        +(Done[i] ? '<span class="t-lived">Vivida</span>' : '')
+        +'</div></div>';
+    });
+    h+='<button class="fan-arrow next" data-step="1" aria-label="Próxima">›</button>';
+    h+='</div>';
+
+    var traitsHtml = cur.traits.map(function(tr){
+      return '<div class="trait-box"><span>'+tr[0]+'</span><b>'+tr[1]+'</b></div>';
+    }).join('');
+    h+='<div class="inquisition-lore" id="inquisition-lore">'
+      +'<h2 class="inquisition-title">'+cur.n+'</h2>'
+      +'<p class="inquisition-desc">'+cur.cardDesc+'</p>'
+      +'<div class="rpg-traits">'+traitsHtml+'</div>'
+      +'<button class="confirm-btn" data-r="'+Sel+'">Despertar neste corpo ▸</button>'
+      +'</div>';
+
+    if(count>=6){
+      h+='<button class="epilogue-btn" data-ep="1">Ergueu-se o Sol e a Lua: Ver o Mundo que Restou ▸</button>';
+    }
+    h+='</div>';
+  }
+
+  /* EPÍLOGO FINAL (DESBLOQUEADO APÓS AS 6 VIDAS) */
+  else if(S.view === "epilogue"){
+    amb.style.setProperty("--ac-glow", "rgba(212,167,44,0.22)");
+    wm.style.color = "#d4a72c";
+    wm.innerHTML = SIGILS[3];
+    h='<div class="screen"><div class="topbar"><button class="abort" data-hub="1">◂ Voltar às cartas</button>'+audioBtnHTML()+'</div>';
+    h+='<div class="chapter" style="--ac:#d4a72c"><span class="chapter-sigil">'+SIGILS[3]+'</span>A Batalha das Mil Lágrimas</div>';
+    h+='<h1>O Mundo que Restou</h1>';
+    h+='<div class="box" style="--ac:#d4a72c">';
+    h+='<p>De um único vazio nasceram dois deuses, cinco povos e uma guerra que partiu o céu ao meio. Lá no alto, Dnirwa arde no Sol e Kairus silencia na Lua — prisioneiros do infinito, incapazes de tocar o mundo que criaram.</p>';
+    h+='<p>Aqui embaixo, a chuva parou sobre um recruta apertando o ombro costurado, um curandeiro lavando o ferro das unhas, um contador de histórias junto ao fogo, um porta-estandarte com a capa suja de barro, um lanceiro voltando para a borda da mata e um eremita à beira do riacho.</p>';
+    h+='<p>Os deuses deram o sangue à Batalha das Mil Lágrimas. O que sobrou depois que eles caíram foi carregado por gente comum.</p>';
+    h+='</div><button class="go" data-reset="1" style="--ac:#d4a72c">Apagar todas as memórias e recomeçar ↺</button></div>';
+  }
+
+  /* FLUXO DOS 4 ATOS DE CADA ROTA */
+  else {
+    var x=R[S.r], st=S.st;
+    amb.style.setProperty("--ac-glow", x.c+"2b");
+    wm.style.color = x.c;
+    wm.innerHTML = SIGILS[S.r];
+    var actTitle = st<=3 ? "I · O Peso Antes do Impacto" : (st<=6 ? "II · A Lama e o Ferro" : (st<=10 ? "III · O Golpe e as Mil Lágrimas" : "IV · O Céu Dividido"));
+    var stepInAct = st<=3 ? st : (st<=6 ? st-3 : (st<=10 ? st-6 : st-10));
+    var totalInAct = st<=3 ? 3 : (st<=6 ? 3 : (st<=10 ? 4 : 2));
+
+    var traces = getTraces(x);
+    var tracesHtml = traces.map(function(t){ return '<span class="trace-pill">'+t+'</span>'; }).join('');
+
+    h='<div class="screen" style="--ac:'+x.c+'">';
+    h+='<div class="topbar"><button class="abort" data-hub="1">◂ Abandonar corpo</button><div class="top-actions"><div class="traces">'+tracesHtml+'</div>'+audioBtnHTML()+'</div></div>';
+    h+='<div class="chapter"><span class="chapter-sigil">'+SIGILS[S.r]+'</span>'+x.n+' · '+actTitle+'</div>';
+    h+='<div class="dots">';
+    for(var i=1;i<=totalInAct;i++) h+='<i class="'+(i<=stepInAct?"on":"")+'"></i>';
+    h+='</div>';
+
+    if(st==1) h+='<div class="box"><p>'+x.a[0]+'</p></div><button class="go" data-n="2">Continuar ▸</button>';
+    if(st==2){
+      h+='<div class="box"><p>'+x.a[1]+'</p></div>';
+      x.o.forEach(function(o,j){ h+='<button data-c="'+j+'">'+o[0]+'</button>'; });
+    }
+    if(st==3) h+='<div class="box"><p>'+x.o[S.p][2]+'</p></div><button class="go" data-n="4">Adentrar a tempestade ▸</button>';
+
+    var y=R2[S.r];
+    if(st==4) h+='<div class="box"><p>'+y.c+'</p></div><button class="go" data-n="5">Continuar ▸</button>';
+    if(st==5){
+      h+='<div class="dark-veil"></div><div class="box"><p>'+y.s+'</p></div>'+[0,1].map(function(j){
+        return '<button class="crk-btn" data-d="'+j+'">'+crackSVG(j)+'<span class="crk-text">'+y.o[j][0]+'</span></button>';
+      }).join('');
+    }
+    if(st==6) h+='<div class="box"><p>'+y.e[S.q]+'</p></div><button class="go" data-n="7">Continuar ▸</button>';
+
+    var z=R3[S.r];
+    if(st==7) h+='<div class="box"><p>'+z.a[S.q]+'</p></div><button class="go" data-n="8">Continuar ▸</button>';
+    if(st==8) h+='<div class="flash"></div><div class="box"><p>'+z.b+'</p></div><button class="go" data-n="9">Continuar ▸</button>';
+    if(st==9){
+      h+='<div class="box"><p>'+z.c+'</p></div>';
+      z.g.forEach(function(opt,k){ h+='<button data-g="'+k+'">'+opt[0]+'</button>'; });
+    }
+    if(st==10){
+      h+='<div class="box"><p>'+z.g[S.g][2]+'</p></div><button class="go" data-n="11">Olhar para o céu ▸</button>';
+    }
+
+    if(st==11 || st==12){
+      var A=AB(x), w=R4[S.r][A?0:1];
+      if(st==12){ Done[S.r]=1; saveDone(); }
+      h+='<div class="box"><p>'+w[st-11]+'</p>';
+      if(st==12){
+        h+='<div class="box-seal">'+SIGILS[S.r]+'</div>';
+        h+='<p class="echo-line">O que ficou com você desta chuva: '+traces.join(' · ').toLowerCase()+'.</p>';
+      }
+      h+='</div>';
+      if(st==11){
+        h+='<button class="go" data-n="12">Continuar ▸</button>';
+      } else {
+        var nextDoneCount = Object.keys(Done).length;
+        var exitLabel = nextDoneCount >= 6
+          ? "Todas as vozes ecoaram · Ver o que restou do mundo ▸"
+          : "Deixar este corpo e voltar à chuva ▸";
+        h+='<p class="whisper">“'+R4[S.r][2]+'”</p><button class="go" data-hub="1">'+exitLabel+'</button>';
+      }
+    }
+    h+='</div>';
+  }
+  app.innerHTML=h;
+}
+
+app.onclick=function(e){
+  var b=e.target.closest("button, .t-card"); if(!b)return;
+  var d=b.dataset;
+  if(d.audio!=null){
+    SFX.toggle(getStateName());
+    draw();
+    return;
+  }
+  SFX.autoStart(getStateName());
+  if(d.step!=null){ Sel=(Sel + (+d.step) + R.length) % R.length; SFX.step(); slideDeck(); }
+  else if(d.sel!=null){ Sel=+d.sel; SFX.step(); slideDeck(); }
+  else if(d.prologue!=null) go("prologue");
+  else if(d.hub!=null) go("hub");
+  else if(d.r!=null) go("play", +d.r, 1);
+  else if(d.reset){ Done={}; saveDone(); Sel=0; go("prologue"); }
+  else if(d.n) go("play", S.r, +d.n, S.p, S.q, S.g);
+  else if(d.c!=null) go("play", S.r, 3, +d.c);
+  else if(d.d!=null) go("play", S.r, 6, S.p, +d.d);
+  else if(d.g!=null) go("play", S.r, 10, S.p, S.q, +d.g);
+  else if(d.ep) go("epilogue");
+};
+
+document.onkeydown=function(e){
+  if(S.view === "hub"){
+    if(e.key==="ArrowLeft"){ Sel=(Sel - 1 + R.length) % R.length; SFX.step(); slideDeck(); }
+    if(e.key==="ArrowRight"){ Sel=(Sel + 1) % R.length; SFX.step(); slideDeck(); }
+  }
+};
+
+draw();
+</script>
+</body>
+</html>
