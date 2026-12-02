@@ -1852,126 +1852,163 @@ function downloadCharacterCardImage(){
   var traces = getTraces(x);
   var hasRelic = Object.keys(Done).length >= 6;
 
-  var W = 920, H = hasRelic ? 680 : 610;
+  var W = 1000, H = hasRelic ? 960 : 880, DPR = 1.5;
   var c = document.createElement("canvas");
-  c.width = W; c.height = H;
+  c.width = W * DPR; c.height = H * DPR;
   var ctx = c.getContext("2d");
+  ctx.scale(DPR, DPR);
 
-  /* Fundo escuro texturizado + halo da raça */
-  ctx.fillStyle = "#0c0d11";
-  ctx.fillRect(0, 0, W, H);
-  var grad = ctx.createRadialGradient(W*0.5, H*0.25, 20, W*0.5, H*0.4, W*0.75);
-  grad.addColorStop(0, x.c + "33");
-  grad.addColorStop(1, "rgba(8,9,12,0.98)");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
+  function wrap(text, maxW){
+    var words = String(text).split(" "), out = [], cur = "";
+    words.forEach(function(w){
+      var t = cur ? cur + " " + w : w;
+      if(ctx.measureText(t).width > maxW && cur){ out.push(cur); cur = w; } else cur = t;
+    });
+    if(cur) out.push(cur);
+    return out;
+  }
+  function spaced(px){ try{ ctx.letterSpacing = px + "px"; }catch(e){} }
 
-  /* Molduras de pergaminho/carta */
-  ctx.strokeStyle = "rgba(212, 167, 44, 0.45)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(22, 22, W - 44, H - 44);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(32, 32, W - 64, H - 64);
-
-  /* Selo SVG da raça rasterizado no topo com cor explícita para o Canvas */
-  var svgMarkup = SIGILS[S.r]
-    .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" style="color:' + x.c + ';" ')
-    .replace(/stroke="currentColor"/g, 'stroke="' + x.c + '"');
+  /* Selo da raça: o SVG precisa de traço e preenchimento explícitos para rasterizar fora da página */
+  var svgMarkup = SIGILS[S.r].replace('<svg ',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" fill="none" stroke="' + x.c + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ');
   var img = new Image();
-  var svgBlob = new Blob([svgMarkup], {type: "image/svg+xml;charset=utf-8"});
-  var url = URL.createObjectURL(svgBlob);
+  var url = URL.createObjectURL(new Blob([svgMarkup], {type: "image/svg+xml;charset=utf-8"}));
 
+  img.onerror = function(){ URL.revokeObjectURL(url); };
   img.onload = function(){
-    /* Círculo do selo da raça */
-    ctx.beginPath();
-    ctx.arc(102, 102, 48, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(0,0,0,0.55)";
-    ctx.fill();
-    ctx.strokeStyle = x.c;
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.drawImage(img, 58, 58, 88, 88);
-    URL.revokeObjectURL(url);
+    /* Fundo, halo da raça e chuva ao fundo */
+    ctx.fillStyle = "#0b0c10";
+    ctx.fillRect(0, 0, W, H);
+    var grad = ctx.createRadialGradient(W*0.28, 130, 20, W*0.5, H*0.45, W*0.85);
+    grad.addColorStop(0, x.c + "40");
+    grad.addColorStop(1, "rgba(8,9,12,0.98)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(230,225,214,0.045)";
+    ctx.lineWidth = 1;
+    for(var i = -H; i < W; i += 40){
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + H * 0.36, H); ctx.stroke();
+    }
 
-    /* Cabeçalho */
-    ctx.fillStyle = "#d4a72c";
-    ctx.font = "12px monospace";
-    ctx.fillText("REGISTRO DE ORIGEM · KAOS RPG", 164, 74);
+    /* Marca-d'água: o sigilo da raça, grande e discreto */
+    ctx.globalAlpha = 0.07;
+    ctx.drawImage(img, W - 400, H - 460, 360, 360);
+    ctx.globalAlpha = 1;
 
-    ctx.fillStyle = "#f7f1e3";
-    ctx.font = "30px Georgia, serif";
-    ctx.fillText(stance, 164, 108);
-
-    ctx.fillStyle = "#948d80";
-    ctx.font = "14px monospace";
-    ctx.fillText((x.n + " · " + x.role).toUpperCase(), 164, 134);
-
-    /* Linha divisória */
-    ctx.strokeStyle = "rgba(255,255,255,0.1)";
-    ctx.beginPath(); ctx.moveTo(54, 162); ctx.lineTo(W - 54, 162); ctx.stroke();
-
-    /* Duas caixas de atributos: Item de Partida e Temperamento */
-    var boxW = (W - 128) / 2;
-    ctx.fillStyle = "rgba(255,255,255,0.03)";
-    ctx.fillRect(54, 184, boxW, 88);
-    ctx.fillRect(74 + boxW, 184, boxW, 88);
+    /* Molduras e cantos */
+    ctx.strokeStyle = "rgba(212,167,44,0.5)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
     ctx.strokeStyle = "rgba(255,255,255,0.08)";
-    ctx.strokeRect(54, 184, boxW, 88);
-    ctx.strokeRect(74 + boxW, 184, boxW, 88);
-
-    ctx.fillStyle = x.c;
-    ctx.font = "11px monospace";
-    ctx.fillText("ITEM DE PARTIDA", 70, 208);
-    ctx.fillText("TEMPERAMENTO BASE", 90 + boxW, 208);
-
-    ctx.fillStyle = "#ebe4d6";
-    ctx.font = "16px Georgia, serif";
-    wrapCanvasText(ctx, x.traits[2][1], 70, 234, boxW - 32, 22);
-    wrapCanvasText(ctx, x.traits[0][1], 90 + boxW, 234, boxW - 32, 22);
-
-    /* Cicatrizes da Tempestade (Pílulas) */
-    ctx.fillStyle = "#948d80";
-    ctx.font = "11px monospace";
-    ctx.fillText("MARCAS DA BATALHA DAS MIL LÁGRIMAS", 54, 306);
-
-    var pillX = 54;
-    ctx.font = "13px monospace";
-    traces.forEach(function(tr){
-      var tw = ctx.measureText(tr).width + 26;
-      ctx.fillStyle = "rgba(255,255,255,0.05)";
-      ctx.fillRect(pillX, 318, tw, 32);
-      ctx.strokeStyle = x.c;
-      ctx.strokeRect(pillX, 318, tw, 32);
-      ctx.fillStyle = "#f0eadc";
-      ctx.fillText(tr, pillX + 13, 339);
-      pillX += tw + 12;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.strokeStyle = x.c;
+    ctx.lineWidth = 3;
+    [[24,24,1,1],[W-24,24,-1,1],[24,H-24,1,-1],[W-24,H-24,-1,-1]].forEach(function(k){
+      ctx.beginPath(); ctx.moveTo(k[0], k[1] + 34 * k[3]); ctx.lineTo(k[0], k[1]); ctx.lineTo(k[0] + 34 * k[2], k[1]); ctx.stroke();
     });
 
-    /* Gancho de Interpretação */
-    ctx.fillStyle = "#d4a72c";
-    ctx.fillRect(54, 376, 3, 86);
-    ctx.fillStyle = "#d6cfc0";
-    ctx.font = "italic 17px Georgia, serif";
-    wrapCanvasText(ctx, hook, 72, 396, W - 130, 26);
+    /* Sol e Lua, emblema do universo, no canto */
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(212,167,44,0.8)"; ctx.fillStyle = "rgba(212,167,44,0.12)";
+    ctx.beginPath(); ctx.arc(W - 128, 96, 26, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(123,143,199,0.85)"; ctx.fillStyle = "rgba(123,143,199,0.12)";
+    ctx.beginPath(); ctx.arc(W - 100, 108, 26, 0, Math.PI*2); ctx.fill(); ctx.stroke();
 
-    /* Relíquia secreta se todas as 6 vidas foram vividas */
+    /* Selo da raça */
+    var cx = 128, cy = 150;
+    ctx.beginPath(); ctx.arc(cx, cy, 70, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fill();
+    ctx.strokeStyle = x.c; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); ctx.setLineDash([3, 7]); ctx.globalAlpha = 0.5;
+    ctx.beginPath(); ctx.arc(cx, cy, 82, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+    ctx.drawImage(img, cx - 48, cy - 48, 96, 96);
+
+    /* Cabeçalho */
+    var tx = 238;
+    ctx.fillStyle = "#d4a72c"; ctx.font = "13px monospace"; spaced(3);
+    ctx.fillText("REGISTRO DE ORIGEM · KAOS RPG", tx, 96);
+    spaced(0);
+    ctx.fillStyle = "#f7f1e3"; ctx.font = "bold 42px Georgia, serif";
+    ctx.fillText(stance, tx, 148);
+    ctx.fillStyle = "#a39c8e"; ctx.font = "15px monospace"; spaced(2);
+    ctx.fillText((x.n + " · " + x.role).toUpperCase(), tx, 182);
+    spaced(0);
+    ctx.fillStyle = x.c; ctx.font = "italic 22px Georgia, serif";
+    ctx.fillText("\u201C" + x.q + "\u201D", tx, 218);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(60, 262); ctx.lineTo(W - 60, 262); ctx.stroke();
+
+    /* Três atributos */
+    var gap = 20, bw = (W - 120 - gap * 2) / 3, by = 288, bh = 140;
+    for(var t = 0; t < 3; t++){
+      var bx = 60 + t * (bw + gap);
+      ctx.fillStyle = "rgba(255,255,255,0.035)"; ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = "rgba(255,255,255,0.1)"; ctx.strokeRect(bx, by, bw, bh);
+      ctx.fillStyle = x.c; ctx.fillRect(bx, by, bw, 3);
+      ctx.fillStyle = x.c; ctx.font = "11px monospace"; spaced(2);
+      ctx.fillText(x.traits[t][0].toUpperCase(), bx + 18, by + 30);
+      spaced(0);
+      ctx.fillStyle = "#ebe4d6"; ctx.font = "18px Georgia, serif";
+      wrap(x.traits[t][1], bw - 36).slice(0, 4).forEach(function(ln, k){ ctx.fillText(ln, bx + 18, by + 60 + k * 25); });
+    }
+
+    /* Onde você estava / carta */
+    ctx.fillStyle = "#a39c8e"; ctx.font = "11px monospace"; spaced(2);
+    ctx.fillText("ONDE VOCÊ ESTAVA", 60, 478);
+    ctx.fillText("CARTA " + x.num + " DE VI", W - 60 - ctx.measureText("CARTA " + x.num + " DE VI").width, 478);
+    spaced(0);
+    ctx.fillStyle = "#f0eadc"; ctx.font = "22px Georgia, serif";
+    ctx.fillText(x.biomeLabel, 60, 510);
+
+    /* Marcas, uma por ato */
+    ctx.fillStyle = "#a39c8e"; ctx.font = "11px monospace"; spaced(2);
+    ctx.fillText("MARCAS DA BATALHA DAS MIL LÁGRIMAS", 60, 566);
+    spaced(0);
+    var acts = ["ATO I", "ATO II", "ATO III"], px = 60;
+    traces.forEach(function(tr, i){
+      ctx.font = "14px monospace";
+      var tw = Math.max(ctx.measureText(tr).width + 36, 200);
+      ctx.fillStyle = "rgba(255,255,255,0.05)"; ctx.fillRect(px, 582, tw, 56);
+      ctx.strokeStyle = x.c; ctx.lineWidth = 1.5; ctx.strokeRect(px, 582, tw, 56);
+      ctx.fillStyle = "#a39c8e"; ctx.font = "10px monospace"; spaced(2);
+      ctx.fillText(acts[i] || "", px + 18, 600);
+      spaced(0);
+      ctx.fillStyle = "#f4efe3"; ctx.font = "14px monospace";
+      ctx.fillText(tr, px + 18, 624);
+      px += tw + 16;
+    });
+
+    /* Como interpretar na mesa */
+    ctx.fillStyle = "#d4a72c"; ctx.font = "11px monospace"; spaced(2);
+    ctx.fillText("COMO INTERPRETAR NA MESA", 60, 690);
+    spaced(0);
+    ctx.font = "italic 20px Georgia, serif";
+    var hl = wrap(hook, W - 160).slice(0, 5);
+    ctx.fillStyle = "#d4a72c"; ctx.fillRect(60, 706, 3, hl.length * 30 + 6);
+    ctx.fillStyle = "#e0d9ca";
+    hl.forEach(function(ln, k){ ctx.fillText(ln, 82, 730 + k * 30); });
+    var endY = 706 + hl.length * 30 + 6;
+
+    /* Relíquia secreta (todas as 6 vidas vividas) */
     if(hasRelic){
-      ctx.fillStyle = "rgba(212, 167, 44, 0.14)";
-      ctx.fillRect(54, 490, W - 108, 56);
-      ctx.strokeStyle = "rgba(212, 167, 44, 0.5)";
-      ctx.strokeRect(54, 490, W - 108, 56);
-      ctx.fillStyle = "#f5df9e";
-      ctx.font = "13px monospace";
-      ctx.fillText("✦ RELÍQUIA DESBLOQUEADA: FRAGMENTO DA AURORA PARTIDA (+2 PERCEPÇÃO / EMPATIA)", 72, 523);
+      var ry = endY + 28;
+      ctx.fillStyle = "rgba(212,167,44,0.14)"; ctx.fillRect(60, ry, W - 120, 60);
+      ctx.strokeStyle = "rgba(212,167,44,0.55)"; ctx.lineWidth = 1.5; ctx.strokeRect(60, ry, W - 120, 60);
+      ctx.fillStyle = "#f5df9e"; ctx.font = "14px monospace";
+      ctx.fillText("\u2726 RELÍQUIA DESBLOQUEADA: FRAGMENTO DA AURORA PARTIDA (+2 PERCEPÇÃO / EMPATIA)", 82, ry + 36);
     }
 
     /* Rodapé */
-    ctx.fillStyle = "#7a7468";
-    ctx.font = "11px monospace";
-    ctx.fillText("KAOS: A JORNADA DOS NÃO HERÓIS · PRÓLOGO DE PERSONAGEM", 54, H - 42);
+    ctx.fillStyle = "#7a7468"; ctx.font = "11px monospace"; spaced(2);
+    ctx.fillText("KAOS: A JORNADA DOS NÃO HERÓIS · PRÓLOGO DE PERSONAGEM", 60, H - 54);
+    spaced(0);
 
-    /* Disparar Download PNG */
+    URL.revokeObjectURL(url);
+
     var link = document.createElement("a");
     link.download = "KAOS_Ficha_" + x.n.replace(/\s+/g, "_") + ".png";
     link.href = c.toDataURL("image/png");
